@@ -44,9 +44,20 @@ The test takes about 45 minutes, most of it waiting. It uses a little of your Cl
 
 The server writes every event with its time to `out/link-log.jsonl`. The notes in the last column are the things that the log cannot see.
 
-## After the test
+## Options for a run
 
-Tell Claude what you saw at steps 3, 5, 6 and 8. Claude reads the log and writes `REPORT.md` here, with the research on the other links and its sources.
+Put these in front of the `claude` command:
+
+- `SERVID_NO_OPEN=1`: the page does not open by itself.
+- `SERVID_NO_STOP=1`: "Stop the loop" is turned off, for a run with long waits.
+- `SERVID_PING_MS=20000`: the time between keep-alive messages, in milliseconds.
+- `CLAUDE_CODE_MCP_TOOL_IDLE_TIMEOUT=60000`: Claude Code's own idle limit for a tool call, in milliseconds. The report used 1 minute to test the limit.
+
+One command starts Claude Code and the loop together: `claude --plugin-dir ./plugin "/servid-test:servid"`.
+
+## The result
+
+The result of the test on 14 December 2026 is in `REPORT.md`, with the research on the other links and its sources.
 
 ## What the test does not cover
 

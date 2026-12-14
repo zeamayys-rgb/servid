@@ -29,7 +29,7 @@ let waiter = null;    // the one next_request call that waits now
 
 fs.mkdirSync(outDir, { recursive: true });
 const logFile = path.join(outDir, 'link-log.jsonl');
-function log(event, data = {}) { fs.appendFileSync(logFile, JSON.stringify({ t: new Date().toISOString(), event, ...data }) + '\n'); }
+function log(event, data = {}) { fs.appendFileSync(logFile, JSON.stringify({ t: new Date().toISOString(), pid: process.pid, event, ...data }) + '\n'); }
 const url = () => `http://127.0.0.1:${port}/`;
 
 /* ---------- the Claude Code side (MCP over stdin and stdout) ---------- */
@@ -119,6 +119,10 @@ const server = http.createServer((req, res) => {
     req.on('data', c => { body += c; if (body.length > 4000) req.destroy(); }).on('end', () => {
       let b; try { b = JSON.parse(body); } catch { return end(400, 'Bad JSON'); }
       if (!KINDS.includes(b.kind)) return end(400, 'Unknown kind');
+      // A stop never waits in the queue. In the first run, eight old stops ended the loop again at each new start.
+      if (b.kind === 'stop' && !waiter) { log('refused', { kind: 'stop', why: 'not-waiting' }); return end(409, 'Claude does not wait for requests, so there is nothing to stop.'); }
+      // For a long-wait run: SERVID_NO_STOP=1 turns the stop button off, so that a click cannot end the run early.
+      if (b.kind === 'stop' && process.env.SERVID_NO_STOP) { log('refused', { kind: 'stop', why: 'turned-off' }); return end(409, 'Stop is turned off for this run.'); }
       const delay = Math.max(0, Math.min(3600, Number(b.delaySeconds) || 0));
       if (delay) { scheduled.push({ kind: b.kind, dueAt: Date.now() + delay * 1000 }); log('scheduled', { kind: b.kind, delay }); setTimeout(() => add(b.kind, b.text), delay * 1000); }
       else add(b.kind, b.text);
@@ -128,8 +132,9 @@ const server = http.createServer((req, res) => {
   }
   end(404, 'Not found');
 });
+server.on('listening', () => { port = server.address().port; console.error('Servid link test page: ' + url()); log('server-start', { port, noOpen: !!process.env.SERVID_NO_OPEN, noStop: !!process.env.SERVID_NO_STOP }); });
 function listen(p) {
   server.once('error', e => { if (e.code === 'EADDRINUSE' && p) listen(0); else { console.error(e.message); process.exit(1); } });
-  server.listen(p, '127.0.0.1', () => { port = server.address().port; console.error('Servid link test page: ' + url()); log('server-start', { port }); });
+  server.listen(p, '127.0.0.1');
 }
 listen(Number(process.env.SERVID_PORT) || 8791);

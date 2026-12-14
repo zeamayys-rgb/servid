@@ -48,6 +48,7 @@ try {
   const wrongHost = await new Promise(r => http.get(base, { headers: { host: 'evil.example' } }, res => r(res.statusCode)));
   assert.equal(wrongHost, 403);
   assert.equal((await post({ kind: 'delete everything' })).status, 400);
+  assert.equal((await post({ kind: 'stop' })).status, 409); // Claude does not wait yet, so a stop must not wait in the queue
   assert.equal((await state()).requests.length, 0);
   ok('a call with no token, a wrong host or an unknown kind is refused');
 

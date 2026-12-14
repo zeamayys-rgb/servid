@@ -2,7 +2,12 @@
   "mcpServers": {
     "link": {
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server.mjs"],
+      "env": {
+        "SERVID_NO_OPEN": "${SERVID_NO_OPEN:-}",
+        "SERVID_NO_STOP": "${SERVID_NO_STOP:-}",
+        "SERVID_PING_MS": "${SERVID_PING_MS:-}"
+      }
     }
   }
 }

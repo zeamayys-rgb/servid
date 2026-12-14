@@ -60,7 +60,7 @@ function tag(e,text,kind){e.textContent=text;e.className='sv-tag'+(kind?' sv-tag
 function note(t){var n=$('#note');n.textContent=t;n.hidden=!t}
 function post(kind,text,delay){
   fetch('/api/request',{method:'POST',headers:{'content-type':'application/json','x-servid-token':T},body:JSON.stringify({kind:kind,text:text,delaySeconds:delay})})
-    .then(function(r){note(!r.ok?'The request was refused ('+r.status+').':delay?'The page sends a '+kind+' in '+delay/60+' minutes. Keep the Claude Code session open.':'')})
+    .then(function(r){if(r.status===409)return r.text().then(note);note(!r.ok?'The request was refused ('+r.status+').':delay?'The page sends a '+kind+' in '+delay/60+' minutes. Keep the Claude Code session open.':'')})
     .catch(function(){note('The request did not reach Claude Code.')});
 }
 [].forEach.call(document.querySelectorAll('[data-kind]'),function(b){b.onclick=function(){post(b.dataset.kind,'',+b.dataset.delay||0)}});
