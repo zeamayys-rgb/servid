@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servid link test</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/bundle.css">
+<style>
+body{margin:0;padding:30px 20px 48px}
+main{max-width:var(--measure);margin:0 auto;display:grid;gap:18px}
+[hidden]{display:none!important}
+.sv-card .sv-actions{margin-top:14px}
+.ask{display:flex;gap:8px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+td:first-child{color:var(--ink);font-weight:600}
+.scroll{overflow-x:auto}
+</style>
+</head>
+<body class="sv">
+<main>
+<div><p class="sv-eyebrow">Test 03 · link</p><h1 class="sv-h1" style="margin-top:6px">Servid link test</h1><p class="sv-lead" style="margin-top:8px">This page sends requests to your own Claude Code session and shows what comes back. It is a test, not the app.</p></div>
+
+<div class="sv-card"><h2 class="sv-h2">Claude Code</h2>
+<ul class="sv-rows">
+<li><b>Session</b><span id="s-text">Checking</span><em class="sv-tag" id="s-tag">Checking</em></li>
+<li><b>Waiting</b><span id="w-text"></span></li>
+</ul></div>
+
+<div class="sv-card"><h2 class="sv-h2">Send a request</h2>
+<div class="sv-actions" style="margin-top:0">
+<button class="sv-btn sv-btn--primary" type="button" data-kind="ping">Ping</button>
+<button class="sv-btn" type="button" data-kind="steps">Three steps</button>
+<button class="sv-btn" type="button" data-kind="write">Write a file</button>
+<button class="sv-btn" type="button" data-kind="ping" data-delay="300">Ping in 5 minutes</button>
+<button class="sv-btn" type="button" data-kind="ping" data-delay="2100">Ping in 35 minutes</button>
+<button class="sv-btn" type="button" data-kind="stop">Stop the loop</button>
+</div>
+<form id="ask" class="sv-field" style="margin-top:14px"><label for="q">Ask Claude</label>
+<div class="ask"><input class="sv-input" id="q" type="text" placeholder="A short question" autocomplete="off" maxlength="300"><button class="sv-btn" type="submit">Send</button></div></form>
+<p class="sv-fine" id="note" style="margin-top:10px" hidden></p></div>
+
+<div class="sv-card"><h2 class="sv-h2">Requests</h2>
+<div class="scroll"><table>
+<thead><tr><th>No.</th><th>Kind</th><th>Sent at</th><th>Reached Claude after</th><th>First report after</th><th>Done after</th><th>Result</th></tr></thead>
+<tbody id="rows"></tbody>
+</table></div>
+<p class="sv-fine" id="empty">No request yet.</p></div>
+</main>
+<script>
+(function(){
+var T='__TOKEN__';
+function $(s){return document.querySelector(s)}
+function sec(ms){return ms==null?'':(ms/1000).toFixed(1)+' s'}
+function clock(t){return new Date(t).toLocaleTimeString()}
+function tag(e,text,kind){e.textContent=text;e.className='sv-tag'+(kind?' sv-tag--'+kind:'')}
+function note(t){var n=$('#note');n.textContent=t;n.hidden=!t}
+function post(kind,text,delay){
+  fetch('/api/request',{method:'POST',headers:{'content-type':'application/json','x-servid-token':T},body:JSON.stringify({kind:kind,text:text,delaySeconds:delay})})
+    .then(function(r){note(!r.ok?'The request was refused ('+r.status+').':delay?'The page sends a '+kind+' in '+delay/60+' minutes. Keep the Claude Code session open.':'')})
+    .catch(function(){note('The request did not reach Claude Code.')});
+}
+[].forEach.call(document.querySelectorAll('[data-kind]'),function(b){b.onclick=function(){post(b.dataset.kind,'',+b.dataset.delay||0)}});
+$('#ask').onsubmit=function(e){e.preventDefault();var v=$('#q').value.trim();if(v){$('#q').value='';post('ask',v,0)}};
+
+var STATES={waiting:['Claude waits for your next request.','Connected','done'],working:['Claude works on a request.','Working','default'],
+  away:['The session is open, but Claude does not wait for requests. Type the start command in Claude Code.','Not listening','flag']};
+function cell(tr,text){var td=document.createElement('td');td.textContent=text;tr.appendChild(td);return td}
+function draw(s){
+  var m=STATES[s.claude];$('#s-text').textContent=m[0];tag($('#s-tag'),m[1],m[2]);
+  var w=s.waits.length+' waiting calls so far.';
+  if(s.waitingSince)w+=' This one started at '+clock(s.waitingSince)+', '+Math.round((s.now-s.waitingSince)/60000)+' minutes ago. Keep-alive messages sent: '+s.pings+'.';
+  if(s.queued)w+=' In the queue: '+s.queued+'.';
+  if(s.scheduled.length)w+=' To send later: '+s.scheduled.map(function(x){return x.kind+' at '+clock(x.dueAt)}).join(', ')+'.';
+  $('#w-text').textContent=w;
+  var rows=$('#rows');rows.textContent='';$('#empty').hidden=s.requests.length>0;
+  s.requests.slice().reverse().forEach(function(r){
+    var tr=document.createElement('tr'),last=r.reports[r.reports.length-1],end=r.reports.filter(function(x){return x.status!=='working'})[0];
+    cell(tr,r.id);cell(tr,r.kind+(r.text?': '+r.text:''));cell(tr,clock(r.queuedAt));
+    cell(tr,r.deliveredAt?sec(r.deliveredAt-r.queuedAt):'In the queue');
+    cell(tr,r.reports[0]?sec(r.reports[0].at-r.queuedAt):'');
+    cell(tr,end?sec(end.at-r.queuedAt):'');
+    var td=cell(tr,'');
+    if(last){var e=document.createElement('em');tag(e,last.status==='done'?'Done':last.status==='failed'?'Failed':'Working',last.status==='done'?'done':last.status==='failed'?'flag':'default');td.appendChild(e);td.appendChild(document.createTextNode(' '+last.text))}
+    rows.appendChild(tr);
+  });
+}
+function tick(){
+  fetch('/api/state',{headers:{'x-servid-token':T}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw).catch(function(){
+    $('#s-text').textContent='This page cannot reach Claude Code. The session is closed, or it was started again. After a new start, open the new address.';
+    tag($('#s-tag'),'Not connected','flag');$('#w-text').textContent='';
+  });
+}
+setInterval(tick,1000);tick();
+})();
+</script>
+</body>
+</html>

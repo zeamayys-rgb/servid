@@ -10,6 +10,9 @@ stills/
 *.mp3
 *.wav
 
+# Output of the link test: its log and the files it writes
+tests/03_link/out/
+
 # Local video project folders (one per video, copied from Drive)
 SERVIR-Video_*/
 projects/
