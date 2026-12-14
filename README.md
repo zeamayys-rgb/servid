@@ -17,10 +17,17 @@ Prototype and tests only. No engine and no backend are built yet.
 | `docs/` | The workflow plan, the design direction, the saved project state and the terms check |
 | `docs/tests/` | The reports of the two tests |
 | `docs/prompts/` | The prompts that started each work session |
-| `prototype/` | The scripted prototype of the app. Open `index.html` in a browser |
+| `docs/session-notes/` | What each work session did and found |
+| `prototype/` | The scripted prototype of the app: one page, one style file, four script files |
 | `reference/` | The workflow page that explains the plan step by step |
 | `design-system/` | The Servid Design System: tokens and component classes for the app |
 | `tests/01_engines/video/` | The source of the HyperFrames test project, without audio or renders |
+
+## Open the prototype
+
+Open `prototype/index.html` in a browser. It needs no install and no build step. It loads its look from `design-system/`, so keep the two folders side by side. With a static server, serve this whole folder and open `/prototype/`.
+
+After a change to the prototype, run the walk in `prototype/walk.js`. It clicks through every step and lists what changed for a person who uses the app. The file starts with how to run it.
 
 ## The plan wins
 
