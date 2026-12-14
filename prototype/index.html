@@ -6,123 +6,125 @@
 <title>Servid prototype</title>
 <meta name="claude:search" content="A clickable front-end prototype of Servid, the SERVIR video generator. A requester connects Claude Code, gives a Google Drive folder, answers a few choice questions, approves a brief, an outline and a storyline, watches the build, and reviews the video in a timeline editor with chat, comments and a history. One task per screen with a progress line of steps on top. Light paper look with monospace text. Sample data only, nothing is saved. Also called a UI mockup or app walkthrough.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Roboto:wght@500;700&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/components/bundle.css">
 <link rel="stylesheet" href="prototype.css">
 </head>
-<body>
+<body class="sv">
 
-<header class="top">
-<b class="name">Servid</b><span class="fine">SERVIR Video Generator</span>
+<header class="sv-top">
+<b class="sv-wordmark">Servid</b><span class="sv-fine">SERVIR Video Generator</span>
 <span class="proj" id="proj" hidden>Video: <b id="pname">Accra flood triage walkthrough</b></span>
-<span class="sp"></span>
-<span class="tag flag" id="ccpill">Claude Code: not connected</span>
-<button class="btn sm" type="button" id="toroute">Full route</button>
-<button class="lnk" type="button" id="tocc">Continue in Claude Code</button>
-<button class="btn sm" type="button" id="ask" hidden>Ask Claude</button>
-<span class="tag">Prototype</span>
+<span class="sv-top__gap"></span>
+<span class="sv-tag sv-tag--flag" id="ccpill">Claude Code: not connected</span>
+<button class="sv-btn sv-btn--sm" type="button" id="toroute">Full route</button>
+<button class="sv-link" type="button" id="tocc">Continue in Claude Code</button>
+<button class="sv-btn sv-btn--sm" type="button" id="ask" hidden>Ask Claude</button>
+<span class="sv-tag">Prototype</span>
 </header>
-<nav class="track" id="track" aria-label="Steps of this video" hidden>
+<nav class="sv-track" id="track" aria-label="Steps of this video" hidden>
 <ol>
-<li style="flex:5"><span class="ph"><i>1</i>Brief</span><div class="clips"><a href="#link">Folder</a><a href="#check">Check</a><a href="#gaps">Gaps</a><a href="#look">Look</a><a href="#brief">Brief<em><span class="sr">, you approve</span></em></a></div></li>
-<li style="flex:5"><span class="ph"><i>2</i>Write</span><div class="clips"><a href="#idea">Idea</a><a href="#mood">Mood</a><a href="#outline">Outline<em><span class="sr">, you approve</span></em></a><a href="#voice">Voice</a><a href="#storyline">Storyline<em><span class="sr">, you approve</span></em></a></div></li>
-<li style="flex:2"><span class="ph"><i>3</i>Make</span><div class="clips"><a href="#build">Build</a><a href="#checks">Checks</a></div></li>
-<li style="flex:2"><span class="ph"><i>4</i>Review</span><div class="clips"><a href="#editor">Editor<em><span class="sr">, you approve</span></em></a><a href="#delivered">Done</a></div></li>
+<li style="flex:5"><span class="sv-track__phase"><i>1</i>Brief</span><div class="sv-steps"><a class="sv-step" href="#link">Folder</a><a class="sv-step" href="#check">Check</a><a class="sv-step" href="#gaps">Gaps</a><a class="sv-step" href="#look">Look</a><a class="sv-step" href="#brief">Brief<em class="sv-diamond"><span class="sr">, you approve</span></em></a></div></li>
+<li style="flex:5"><span class="sv-track__phase"><i>2</i>Write</span><div class="sv-steps"><a class="sv-step" href="#idea">Idea</a><a class="sv-step" href="#mood">Mood</a><a class="sv-step" href="#outline">Outline<em class="sv-diamond"><span class="sr">, you approve</span></em></a><a class="sv-step" href="#voice">Voice</a><a class="sv-step" href="#storyline">Storyline<em class="sv-diamond"><span class="sr">, you approve</span></em></a></div></li>
+<li style="flex:2"><span class="sv-track__phase"><i>3</i>Make</span><div class="sv-steps"><a class="sv-step" href="#build">Build</a><a class="sv-step" href="#checks">Checks</a></div></li>
+<li style="flex:2"><span class="sv-track__phase"><i>4</i>Review</span><div class="sv-steps"><a class="sv-step" href="#editor">Editor<em class="sv-diamond"><span class="sr">, you approve</span></em></a><a class="sv-step" href="#delivered">Done</a></div></li>
 </ol>
 </nav>
 
 <main class="work" id="work">
 
 <section class="view" id="connect">
-<div><p class="eyebrow">Setup</p><h1>Connect Servid to Claude Code</h1><p class="lead">Servid runs on your computer and works through your own Claude Code. You never type a password or a key in this app. This prototype uses sample data and saves nothing.</p></div>
-<div class="card" id="cc-off"><h2>Claude Code is not connected yet</h2><p class="fine">Do these three things once.</p>
+<div><p class="sv-eyebrow">Setup</p><h1 class="sv-h1">Connect Servid to Claude Code</h1><p class="sv-lead">Servid runs on your computer and works through your own Claude Code. You never type a password or a key in this app. This prototype uses sample data and saves nothing.</p></div>
+<div class="sv-card" id="cc-off"><h2 class="sv-h2">Claude Code is not connected yet</h2><p class="sv-fine">Do these three things once.</p>
 <ol class="todo"><li><b>Install Claude Code</b> and sign in with your Claude plan.</li><li><b>Add the Servid plugin</b> to Claude Code.</li><li><b>Type <code>/servid</code></b> in Claude Code. It opens this app, already connected.</li></ol>
-<div class="act"><button class="btn pri" type="button" id="cc-check">Check again</button></div></div>
-<div class="card" id="cc-on" hidden><h2>Connections</h2>
-<ul class="rows">
-<li><b>Claude Code</b><span>Does the writing and the building, signed in as you</span><em class="tag ok">Connected</em></li>
-<li><b>Google Drive</b><span>Reads your video folder and saves each version there</span><button class="btn sm" type="button" id="drive-btn">Connect</button><em class="tag ok" id="drive-tag" hidden>Connected</em></li>
-<li><b>ElevenLabs</b><span>Only for an AI voice. Servid asks when you choose the voice.</span><em class="tag" id="el-tag">Later</em></li>
+<div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" id="cc-check">Check again</button></div></div>
+<div class="sv-card" id="cc-on" hidden><h2 class="sv-h2">Connections</h2>
+<ul class="sv-rows">
+<li><b>Claude Code</b><span>Does the writing and the building, signed in as you</span><em class="sv-tag sv-tag--done">Connected</em></li>
+<li><b>Google Drive</b><span>Reads your video folder and saves each version there</span><button class="sv-btn sv-btn--sm" type="button" id="drive-btn">Connect</button><em class="sv-tag sv-tag--done" id="drive-tag" hidden>Connected</em></li>
+<li><b>ElevenLabs</b><span>Only for an AI voice. Servid asks when you choose the voice.</span><em class="sv-tag" id="el-tag">Later</em></li>
 </ul>
-<div class="act"><button class="btn pri" type="button" id="cc-go" data-go="home" disabled>Continue</button></div></div>
+<div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" id="cc-go" data-go="home" disabled>Continue</button></div></div>
 </section>
 
 <section class="view" id="home" hidden>
-<div class="headrow"><div><p class="eyebrow">Home</p><h1>Your videos</h1></div><button class="btn pri" type="button" data-go="link" data-name="New video">New video</button></div>
+<div class="headrow"><div><p class="sv-eyebrow">Home</p><h1 class="sv-h1">Your videos</h1></div><button class="sv-btn sv-btn--primary" type="button" data-go="link" data-name="New video">New video</button></div>
 <ul class="vids">
-<li class="card"><div><h2>Accra flood triage walkthrough</h2><p class="fine">Phase 4 · Review · version 1 is ready to watch</p></div><button class="btn" type="button" data-go="editor" data-name="Accra flood triage walkthrough">Continue</button></li>
-<li class="card"><div><h2>Accra flood triage, 1-minute cut</h2><p class="fine">Phase 2 · Write · the outline waits for your approval</p></div><button class="btn" type="button" data-go="outline" data-name="Accra flood triage, 1-minute cut">Continue</button></li>
+<li class="sv-card"><div><h2 class="sv-h2">Accra flood triage walkthrough</h2><p class="sv-fine">Phase 4 · Review · version 1 is ready to watch</p></div><button class="sv-btn" type="button" data-go="editor" data-name="Accra flood triage walkthrough">Continue</button></li>
+<li class="sv-card"><div><h2 class="sv-h2">Accra flood triage, 1-minute cut</h2><p class="sv-fine">Phase 2 · Write · the outline waits for your approval</p></div><button class="sv-btn" type="button" data-go="outline" data-name="Accra flood triage, 1-minute cut">Continue</button></li>
 </ul>
-<p class="fine">Servid saves your work after each step. You can close the app and continue later.</p>
+<p class="sv-fine">Servid saves your work after each step. You can close the app and continue later.</p>
 </section>
 
 <section class="view" id="link" hidden>
-<div><p class="eyebrow">Phase 1 · Brief</p><h1>Name the video and give the folder</h1><p class="lead">Servid copies your Google Drive folder to this computer and works on the copy. Drive stays the shared home. You upload the final video there at the end.</p></div>
-<div class="card form">
-<label for="f-name">Video name</label><input type="text" id="f-name" placeholder="For example: Accra flood triage walkthrough" autocomplete="off">
-<label for="f-link">Google Drive folder link</label><input type="text" id="f-link" placeholder="Paste the link to your folder" autocomplete="off">
-<p class="fine" id="link-hint" hidden>Paste a folder link first, or use the sample.</p>
-<div class="act"><button class="btn pri" type="button" id="copy-btn">Copy the folder to this computer</button><button class="btn" type="button" id="use-sample">Use the sample</button><a class="lnk" href="https://claude.ai/artifact/KNqu3tFHE8P87mGN9k8xmS">How to set up the folder</a></div>
-<ol class="wait" id="copy-list" hidden>
-<li><b>Read the Drive folder</b><span>about 5 seconds</span><em class="tag">Waiting</em></li>
-<li><b>Make the local project folder</b><span>about 2 seconds</span><em class="tag">Waiting</em></li>
-<li><b>Copy 9 files</b><span>about 20 seconds</span><em class="tag">Waiting</em></li>
-<li><b>Install what the project needs</b><span>about 1 minute, the first time only</span><em class="tag">Waiting</em></li>
+<div><p class="sv-eyebrow">Phase 1 · Brief</p><h1 class="sv-h1">Name the video and give the folder</h1><p class="sv-lead">Servid copies your Google Drive folder to this computer and works on the copy. Drive stays the shared home. You upload the final video there at the end.</p></div>
+<div class="sv-card">
+<div class="sv-field"><label for="f-name">Video name</label><input class="sv-input" type="text" id="f-name" placeholder="For example: Accra flood triage walkthrough" autocomplete="off"></div>
+<div class="sv-field"><label for="f-link">Google Drive folder link</label><input class="sv-input" type="text" id="f-link" placeholder="Paste the link to your folder" autocomplete="off">
+<p class="sv-fine" id="link-hint" hidden>Paste a folder link first, or use the sample.</p></div>
+<div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" id="copy-btn">Copy the folder to this computer</button><button class="sv-btn" type="button" id="use-sample">Use the sample</button><a class="sv-link" href="https://claude.ai/artifact/KNqu3tFHE8P87mGN9k8xmS">How to set up the folder</a></div>
+<ol class="sv-wait" id="copy-list" hidden>
+<li><b>Read the Drive folder</b><span>about 5 seconds</span><em class="sv-tag">Waiting</em></li>
+<li><b>Make the local project folder</b><span>about 2 seconds</span><em class="sv-tag">Waiting</em></li>
+<li><b>Copy 9 files</b><span>about 20 seconds</span><em class="sv-tag">Waiting</em></li>
+<li><b>Install what the project needs</b><span>about 1 minute, the first time only</span><em class="sv-tag">Waiting</em></li>
 </ol>
-<div id="copy-done" hidden><p>Local project folder: <code>~/Servid/accra-flood-triage</code></p><div class="act"><button class="btn pri" type="button" data-go="check">Check the folder</button></div></div>
+<div id="copy-done" hidden><p>Local project folder: <code>~/Servid/accra-flood-triage</code></p><div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" data-go="check">Check the folder</button></div></div>
 </div>
-<div class="act"><button class="btn" type="button" data-go="home">Back to your videos</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-go="home">Back to your videos</button></div>
 </section>
 
 <section class="view" id="check" hidden>
-<div><p class="eyebrow">Phase 1 · Brief</p><h1>Check the folder</h1><p class="lead">Servid needs two things to start. The other things are optional. Claude asks you about the ones that are missing.</p></div>
-<div class="card"><h2>Needed</h2>
-<ul class="rows">
-<li><b>The idea</b><span>Concept note in <code>01_Documents</code></span><em class="tag ok">Found</em></li>
-<li><b>Platform screens</b><span id="scr-t">1 of 3 screenshots in 02_Assets/screenshots</span><em class="tag flag" id="scr-g">Add 2 more</em></li>
+<div><p class="sv-eyebrow">Phase 1 · Brief</p><h1 class="sv-h1">Check the folder</h1><p class="sv-lead">Servid needs two things to start. The other things are optional. Claude asks you about the ones that are missing.</p></div>
+<div class="sv-card"><h2 class="sv-h2">Needed</h2>
+<ul class="sv-rows">
+<li><b>The idea</b><span>Concept note in <code>01_Documents</code></span><em class="sv-tag sv-tag--done">Found</em></li>
+<li><b>Platform screens</b><span id="scr-t">1 of 3 screenshots in 02_Assets/screenshots</span><em class="sv-tag sv-tag--flag" id="scr-g">Add 2 more</em></li>
 </ul>
-<h2 class="h2b">Optional</h2>
-<ul class="rows">
-<li><b>Logos</b><span>3 files</span><em class="tag ok">Found</em></li>
-<li><b>Funder rules</b><span>Not in the folder</span><em class="tag def">Claude asks you</em></li>
-<li><b>Reference video</b><span>Not in the folder</span><em class="tag def">You choose a look</em></li>
-<li><b>Brand guideline</b><span>Not in the folder</span><em class="tag def">SERVIR Design System</em></li>
+<h2 class="sv-h2 h2b">Optional</h2>
+<ul class="sv-rows">
+<li><b>Logos</b><span>3 files</span><em class="sv-tag sv-tag--done">Found</em></li>
+<li><b>Funder rules</b><span>Not in the folder</span><em class="sv-tag sv-tag--default">Claude asks you</em></li>
+<li><b>Reference video</b><span>Not in the folder</span><em class="sv-tag sv-tag--default">You choose a look</em></li>
+<li><b>Brand guideline</b><span>Not in the folder</span><em class="sv-tag sv-tag--default">SERVIR Design System</em></li>
 </ul></div>
-<div class="card waitbox" id="check-wait"><h2>The check waits for the platform screens</h2><p>Add 2 or more screenshots to <code>02_Assets/screenshots</code> in your Drive folder. Then check again.</p>
-<div class="act"><button class="btn pri" type="button" id="recheck">Check again</button></div>
-<ol class="wait" id="pull-list" hidden><li><b>Get the new files from Drive</b><span>about 5 seconds</span><em class="tag">Waiting</em></li><li><b>Read the folder again</b><span>about 5 seconds</span><em class="tag">Waiting</em></li></ol></div>
-<div class="card" id="check-ok" hidden><h2>Everything needed is here</h2><p>Two optional things are missing. Claude asks you about them in the next step.</p></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" id="check-go" data-go="gaps" disabled>Continue</button></div>
+<div class="sv-card waitbox" id="check-wait"><h2 class="sv-h2">The check waits for the platform screens</h2><p>Add 2 or more screenshots to <code>02_Assets/screenshots</code> in your Drive folder. Then check again.</p>
+<div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" id="recheck">Check again</button></div>
+<ol class="sv-wait" id="pull-list" hidden><li><b>Get the new files from Drive</b><span>about 5 seconds</span><em class="sv-tag">Waiting</em></li><li><b>Read the folder again</b><span>about 5 seconds</span><em class="sv-tag">Waiting</em></li></ol></div>
+<div class="sv-card" id="check-ok" hidden><h2 class="sv-h2">Everything needed is here</h2><p>Two optional things are missing. Claude asks you about them in the next step.</p></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" id="check-go" data-go="gaps" disabled>Continue</button></div>
 </section>
 
 <section class="view" id="gaps" hidden>
-<div><p class="eyebrow">Phase 1 · Brief</p><h1>Fill the gaps</h1><p class="lead">First confirm what Claude found in your documents. Then answer only what is missing.</p></div>
-<div class="card" id="found"><h2>Claude found these in your concept note</h2>
-<ul class="rows found">
-<li><span>The video is for</span><b>A funding proposal</b><button class="lnk" type="button" data-chg="A funding proposal|A demo for partners|Training for users|Public awareness">Change</button></li>
-<li><span>Who watches</span><b>Funders and city officials</b><button class="lnk" type="button" data-chg="Funders and city officials|Funders|Government officials|Technical partners|Communities">Change</button></li>
-<li><span>What they should do after</span><b>Support the pilot</b><button class="lnk" type="button" data-chg="Support the pilot|Approve the funding|Start to use the tool|Share the video">Change</button></li>
+<div><p class="sv-eyebrow">Phase 1 · Brief</p><h1 class="sv-h1">Fill the gaps</h1><p class="sv-lead">First confirm what Claude found in your documents. Then answer only what is missing.</p></div>
+<div class="sv-card" id="found"><h2 class="sv-h2">Claude found these in your concept note</h2>
+<ul class="sv-rows found">
+<li><span>The video is for</span><b>A funding proposal</b><button class="sv-link" type="button" data-chg="A funding proposal|A demo for partners|Training for users|Public awareness">Change</button></li>
+<li><span>Who watches</span><b>Funders and city officials</b><button class="sv-link" type="button" data-chg="Funders and city officials|Funders|Government officials|Technical partners|Communities">Change</button></li>
+<li><span>What they should do after</span><b>Support the pilot</b><button class="sv-link" type="button" data-chg="Support the pilot|Approve the funding|Start to use the tool|Share the video">Change</button></li>
 </ul>
-<div class="act"><button class="btn pri" type="button" id="found-ok">These are right</button></div></div>
-<div class="card" id="qcard" hidden></div>
-<div class="card" id="qdone" hidden><h2>All answered</h2><p>Claude has what it needs to write the brief.</p><div class="act"><button class="btn" type="button" id="q-again">Change my answers</button><button class="btn pri" type="button" data-go="look">Continue</button></div></div>
-<div class="act"><button class="lnk" type="button" data-back>Back to the folder check</button></div>
+<div class="sv-actions"><button class="sv-btn sv-btn--primary" type="button" id="found-ok">These are right</button></div></div>
+<div class="sv-card" id="qcard" hidden></div>
+<div class="sv-card" id="qdone" hidden><h2 class="sv-h2">All answered</h2><p>Claude has what it needs to write the brief.</p><div class="sv-actions"><button class="sv-btn" type="button" id="q-again">Change my answers</button><button class="sv-btn sv-btn--primary" type="button" data-go="look">Continue</button></div></div>
+<div class="sv-actions"><button class="sv-link" type="button" data-back>Back to the folder check</button></div>
 </section>
 
 <section class="view" id="look" hidden>
-<div><p class="eyebrow">Phase 1 · Brief</p><h1>Choose the look</h1><p class="lead">Your folder has no reference video. Pick one of three styles as the reference, or use a video of your own.</p></div>
-<div class="lookgrid" id="lookopts">
-<button class="opt card" type="button" data-look="story" aria-pressed="true"><span class="frame a"><span class="tiles"><i></i><i></i><i></i></span><span class="cap">It rains in Accra. For most people, it is a normal wet afternoon.</span></span><span class="on">Style 1</span><strong>Story first</strong><span class="ln">Opens with people and the problem, then shows your tool. Good for funders.</span></button>
-<button class="opt card" type="button" data-look="tour" aria-pressed="false"><span class="frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Style 2</span><strong>Guided tour</strong><span class="ln">Goes through your real screens step by step. Good for demos and training.</span></button>
-<button class="opt card" type="button" data-look="quick" aria-pressed="false"><span class="frame q"><span class="big">53,000</span><span class="cap">people affected by the June 2015 flood</span></span><span class="on">Style 3</span><strong>Quick highlights</strong><span class="ln">Fast cuts and big numbers in about one minute. Good for openers.</span></button>
-<button class="opt card own" type="button" data-look="ref" aria-pressed="false"><span><span class="on">Your own</span><strong>Use my own reference video</strong></span><span class="ln">Put an MP4 in <code>03_Video-References</code>. A reference sets the style. Claude never copies it.</span></button>
+<div><p class="sv-eyebrow">Phase 1 · Brief</p><h1 class="sv-h1">Choose the look</h1><p class="sv-lead">Your folder has no reference video. Pick one of three styles as the reference, or use a video of your own.</p></div>
+<div class="sv-options" id="lookopts">
+<button class="sv-option sv-card" type="button" data-look="story" aria-pressed="true"><span class="sv-frame a"><span class="tiles"><i></i><i></i><i></i></span><span class="cap">It rains in Accra. For most people, it is a normal wet afternoon.</span></span><span class="sv-option__kicker">Style 1</span><strong class="sv-option__name">Story first</strong><span class="ln">Opens with people and the problem, then shows your tool. Good for funders.</span></button>
+<button class="sv-option sv-card" type="button" data-look="tour" aria-pressed="false"><span class="sv-frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="sv-option__kicker">Style 2</span><strong class="sv-option__name">Guided tour</strong><span class="ln">Goes through your real screens step by step. Good for demos and training.</span></button>
+<button class="sv-option sv-card" type="button" data-look="quick" aria-pressed="false"><span class="sv-frame q"><span class="big">53,000</span><span class="cap">people affected by the June 2015 flood</span></span><span class="sv-option__kicker">Style 3</span><strong class="sv-option__name">Quick highlights</strong><span class="ln">Fast cuts and big numbers in about one minute. Good for openers.</span></button>
+<button class="sv-option sv-card sv-option--wide" type="button" data-look="ref" aria-pressed="false"><span><span class="sv-option__kicker">Your own</span><strong class="sv-option__name">Use my own reference video</strong></span><span class="ln">Put an MP4 in <code>03_Video-References</code>. A reference sets the style. Claude never copies it.</span></button>
 </div>
-<p class="fine" id="ref-note" hidden>Add the MP4 to your Drive folder. Then go back to Check and check again.</p>
-<p class="fine">Design: the SERVIR Design System, because your folder has no brand guideline.</p>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="brief">Continue</button></div>
+<p class="sv-fine" id="ref-note" hidden>Add the MP4 to your Drive folder. Then go back to Check and check again.</p>
+<p class="sv-fine">Design: the SERVIR Design System, because your folder has no brand guideline.</p>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" data-go="brief">Continue</button></div>
 </section>
 
 <section class="view" id="brief" hidden>
-<div><p class="eyebrow">Phase 1 · Brief · approval</p><h1>Read the brief and confirm it</h1><p class="lead">This is what Claude understood. Claude writes nothing before you confirm.</p></div>
-<div class="card"><dl class="kv">
+<div><p class="sv-eyebrow">Phase 1 · Brief · approval</p><h1 class="sv-h1">Read the brief and confirm it</h1><p class="sv-lead">This is what Claude understood. Claude writes nothing before you confirm.</p></div>
+<div class="sv-card"><dl class="sv-kv">
 <dt>Idea</dt><dd>AI flood triage turns each FEWS Accra flood forecast into a list of priorities for city officials.</dd>
 <dt>For</dt><dd>A funding proposal</dd>
 <dt>Audience</dt><dd>Funders and city officials. After the video, they support the pilot.</dd>
@@ -133,100 +135,100 @@
 <dt>Funder rules</dt><dd>None given</dd>
 <dt>Must show</dt><dd>How the tool turns a forecast into a short brief with sources</dd>
 </dl></div>
-<div class="appr" data-a="brief" data-next="idea" data-label="Approve the brief" data-edit="#brief .kv" data-title="Edit the brief"><button class="btn approve" type="button">Confirm brief</button></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+<div class="sv-approval" data-a="brief" data-next="idea" data-label="Approve the brief" data-edit="#brief .kv" data-title="Edit the brief"><button class="sv-btn sv-btn--approve" type="button">Confirm brief</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button></div>
 </section>
 
 <section class="view" id="idea" hidden>
-<div><p class="eyebrow">Phase 2 · Write</p><h1>Is this the idea?</h1><p class="lead">Four boxes give the video one line from the problem to the solution. Confirm each box, or tell Claude what to change.</p></div>
+<div><p class="sv-eyebrow">Phase 2 · Write</p><h1 class="sv-h1">Is this the idea?</h1><p class="sv-lead">Four boxes give the video one line from the problem to the solution. Confirm each box, or tell Claude what to change.</p></div>
 <div class="cols">
-<div class="card box"><h3>Problem</h3><p>Floods in Accra can develop within hours. The June 2015 flood affected 53,000 people. Officials have a short window to read the forecast and to act.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
-<div class="card box"><h3>How might we</h3><p>How might we turn each flood forecast into a clear list of priorities for city officials, within minutes to hours?</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
-<div class="card box"><h3>Solution</h3><p>AI flood triage joins the FEWS Accra forecast with exposure and vulnerability maps. It drafts a brief with a source for each claim. An official checks and approves each brief.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
-<div class="card box"><h3>Impact</h3><p>A 24-month pilot with Korle Klottey Municipal Assembly reaches about 20,000 people. The target is a briefing time at least 25% shorter.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
+<div class="sv-card box"><h3>Problem</h3><p>Floods in Accra can develop within hours. The June 2015 flood affected 53,000 people. Officials have a short window to read the forecast and to act.</p><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-ok>Looks right</button><button class="sv-btn sv-btn--sm" type="button" data-chg2>Change</button></div></div>
+<div class="sv-card box"><h3>How might we</h3><p>How might we turn each flood forecast into a clear list of priorities for city officials, within minutes to hours?</p><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-ok>Looks right</button><button class="sv-btn sv-btn--sm" type="button" data-chg2>Change</button></div></div>
+<div class="sv-card box"><h3>Solution</h3><p>AI flood triage joins the FEWS Accra forecast with exposure and vulnerability maps. It drafts a brief with a source for each claim. An official checks and approves each brief.</p><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-ok>Looks right</button><button class="sv-btn sv-btn--sm" type="button" data-chg2>Change</button></div></div>
+<div class="sv-card box"><h3>Impact</h3><p>A 24-month pilot with Korle Klottey Municipal Assembly reaches about 20,000 people. The target is a briefing time at least 25% shorter.</p><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-ok>Looks right</button><button class="sv-btn sv-btn--sm" type="button" data-chg2>Change</button></div></div>
 </div>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="mood">Continue</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" data-go="mood">Continue</button></div>
 </section>
 
 <section class="view" id="mood" hidden>
-<div><p class="eyebrow">Phase 2 · Write</p><h1>Pick a mood</h1><p class="lead">Two directions for the same story. Both follow the SERVIR Design System.</p></div>
+<div><p class="sv-eyebrow">Phase 2 · Write</p><h1 class="sv-h1">Pick a mood</h1><p class="sv-lead">Two directions for the same story. Both follow the SERVIR Design System.</p></div>
 <div class="cols">
-<button class="opt card" type="button" data-dir="a" aria-pressed="true"><span class="frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Direction A</span><strong>Space to village</strong><span class="sw"><i style="background:#0b1c28"></i><i style="background:#2380b0"></i><i style="background:#4a9ada"></i><i style="background:#91af3d"></i><i style="background:#ffab40"></i></span><span class="ln">Bold capitals. Slow zooms from the satellite view down to the street. Calm music.</span></button>
-<button class="opt card" type="button" data-dir="b" aria-pressed="false"><span class="frame b"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Direction B</span><strong>Field notes</strong><span class="sw"><i style="background:#eaf1ea"></i><i style="background:#ffffff"></i><i style="background:#91af3d"></i><i style="background:#2380b0"></i><i style="background:#212121"></i></span><span class="ln">Sentence case. Simple cuts and soft slides. Light guitar.</span></button>
-<button class="opt card" type="button" data-dir="mix" aria-pressed="false"><span class="on">Your own</span><strong>Mix the two</strong><span class="ln">Tell Claude what to take from each direction.</span></button>
+<button class="sv-option sv-card" type="button" data-dir="a" aria-pressed="true"><span class="sv-frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="sv-option__kicker">Direction A</span><strong class="sv-option__name">Space to village</strong><span class="sw"><i style="background:#0b1c28"></i><i style="background:#2380b0"></i><i style="background:#4a9ada"></i><i style="background:#91af3d"></i><i style="background:#ffab40"></i></span><span class="ln">Bold capitals. Slow zooms from the satellite view down to the street. Calm music.</span></button>
+<button class="sv-option sv-card" type="button" data-dir="b" aria-pressed="false"><span class="sv-frame b"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="sv-option__kicker">Direction B</span><strong class="sv-option__name">Field notes</strong><span class="sw"><i style="background:#eaf1ea"></i><i style="background:#ffffff"></i><i style="background:#91af3d"></i><i style="background:#2380b0"></i><i style="background:#212121"></i></span><span class="ln">Sentence case. Simple cuts and soft slides. Light guitar.</span></button>
+<button class="sv-option sv-card" type="button" data-dir="mix" aria-pressed="false"><span class="sv-option__kicker">Your own</span><strong class="sv-option__name">Mix the two</strong><span class="ln">Tell Claude what to take from each direction.</span></button>
 </div>
-<div class="card" id="mix-box" hidden><label for="mix-text"><b>What should Claude mix?</b></label><textarea id="mix-text" rows="2" placeholder="For example: the dark look of A with the simple cuts of B" style="margin-top:8px"></textarea></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="outline">Continue</button></div>
+<div class="sv-card" id="mix-box" hidden><label for="mix-text"><b>What should Claude mix?</b></label><textarea class="sv-input" id="mix-text" rows="2" placeholder="For example: the dark look of A with the simple cuts of B" style="margin-top:8px"></textarea></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" data-go="outline">Continue</button></div>
 </section>
 
 <section class="view" id="outline" hidden>
-<div><p class="eyebrow">Phase 2 · Write · approval</p><h1>Approve the outline</h1><p class="lead">Three parts. One line for each sub-part says what the viewer learns. The planned length is 3:00.</p></div>
-<div class="card">
+<div><p class="sv-eyebrow">Phase 2 · Write · approval</p><h1 class="sv-h1">Approve the outline</h1><p class="sv-lead">Three parts. One line for each sub-part says what the viewer learns. The planned length is 3:00.</p></div>
+<div class="sv-card">
 <div class="bar" aria-hidden="true"><i style="flex:35"></i><i style="flex:105"></i><i style="flex:40"></i></div>
 <ol class="parts">
 <li><div><b>Part 1 · Hook and problem</b><span>0:00 to 0:35</span></div><ul><li>A normal wet afternoon in Accra, seen through a trader, a driver and a school.</li><li>A flood can build within hours, and officials have little time to act.</li></ul></li>
 <li><div><b>Part 2 · How we build the solution</b><span>0:35 to 2:20</span></div><ul><li>The tool joins the forecast that exists with maps of who is exposed.</li><li>It writes a short brief with a source on each line.</li><li>An official reads, checks and approves the brief.</li></ul></li>
 <li><div><b>Part 3 · Impact and close</b><span>2:20 to 3:00</span></div><ul><li>The pilot, its reach and its target.</li><li>The trader, the driver and the school again, now with an early brief.</li></ul></li>
 </ol></div>
-<div class="card box"><h3>Want a change?</h3><p>Tell Claude before you approve. The storyline follows this outline.</p><div class="bx"><button class="btn sm" type="button" data-chg2>Ask for a change</button></div></div>
-<div class="appr" data-a="outline" data-next="voice" data-label="Approve the outline"><button class="btn approve" type="button">Approve outline</button></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+<div class="sv-card box"><h3>Want a change?</h3><p>Tell Claude before you approve. The storyline follows this outline.</p><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Ask for a change</button></div></div>
+<div class="sv-approval" data-a="outline" data-next="voice" data-label="Approve the outline"><button class="sv-btn sv-btn--approve" type="button">Approve outline</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button></div>
 </section>
 
 <section class="view" id="voice" hidden>
-<div><p class="eyebrow">Phase 2 · Write</p><h1>Choose the voice</h1><p class="lead">The voice reads the narration. The video says so if the voice is synthetic.</p></div>
-<fieldset class="card voice"><legend>Who speaks?</legend>
+<div><p class="sv-eyebrow">Phase 2 · Write</p><h1 class="sv-h1">Choose the voice</h1><p class="sv-lead">The voice reads the narration. The video says so if the voice is synthetic.</p></div>
+<fieldset class="sv-card voice"><legend class="sv-h2">Who speaks?</legend>
 <label><input type="radio" name="voice" id="voice-own" value="own"><b>Your own voice</b><span>You record the narration. Claude cuts it to the scenes.</span></label>
 <label><input type="radio" name="voice" id="voice-ai" value="ai" checked><b>AI voice</b><span>An ElevenLabs voice from your own account.</span></label>
 <div id="ai-box">
-<button class="btn" type="button" id="el-btn">Connect your ElevenLabs account</button>
-<ul class="rows" id="voices" hidden>
-<li><label><input type="radio" name="vsel" id="v1" checked> <b>Voice 1</b></label><span>Calm and low</span><button class="btn sm" type="button" data-play>Play sample</button></li>
-<li><label><input type="radio" name="vsel" id="v2"> <b>Voice 2</b></label><span>Warm and clear</span><button class="btn sm" type="button" data-play>Play sample</button></li>
-<li><label><input type="radio" name="vsel" id="v3"> <b>Voice 3</b></label><span>Bright and quick</span><button class="btn sm" type="button" data-play>Play sample</button></li>
+<button class="sv-btn" type="button" id="el-btn">Connect your ElevenLabs account</button>
+<ul class="sv-rows" id="voices" hidden>
+<li><label><input type="radio" name="vsel" id="v1" checked> <b>Voice 1</b></label><span>Calm and low</span><button class="sv-btn sv-btn--sm" type="button" data-play>Play sample</button></li>
+<li><label><input type="radio" name="vsel" id="v2"> <b>Voice 2</b></label><span>Warm and clear</span><button class="sv-btn sv-btn--sm" type="button" data-play>Play sample</button></li>
+<li><label><input type="radio" name="vsel" id="v3"> <b>Voice 3</b></label><span>Bright and quick</span><button class="sv-btn sv-btn--sm" type="button" data-play>Play sample</button></li>
 </ul></div>
 </fieldset>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="storyline">Continue</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" data-go="storyline">Continue</button></div>
 </section>
 
 <section class="view" id="storyline" hidden>
-<div><p class="eyebrow">Phase 2 · Write · approval</p><h1>Approve the storyline</h1><p class="lead">Each row says what the voice says and what happens on screen and in sound. Flag a row to ask for a change. The people in the hook are examples.</p></div>
-<div class="card scroll">
+<div><p class="sv-eyebrow">Phase 2 · Write · approval</p><h1 class="sv-h1">Approve the storyline</h1><p class="sv-lead">Each row says what the voice says and what happens on screen and in sound. Flag a row to ask for a change. The people in the hook are examples.</p></div>
+<div class="sv-card scroll">
 <table>
 <thead><tr><th style="width:13%">Time</th><th style="width:42%">Narration and intonation</th><th style="width:24%">Screen and motion</th><th>Sound</th></tr></thead>
 <tbody>
 <tr class="part"><td colspan="4">Part 1 · Hook and problem</td></tr>
-<tr><td>1.1<br>0:00 to 0:18</td><td>It rains in Accra. For most people, it is a normal wet afternoon. A trader keeps her stall open. A driver waits in traffic. A school ends the day as usual.<i>Calm and warm. Slow pace.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Three photos side by side: the market, the road, the school. Slow push-in.</td><td>Rain. Street sounds. No music.</td></tr>
-<tr><td>1.2<br>0:18 to 0:35</td><td>In Accra, a flood can build within hours. In June 2015, a flood affected 53,000 people. City officials have little time to act.<i>Lower and serious.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>The forecast map. The number 53,000 counts up.</td><td>The rain gets louder. A low tone starts.</td></tr>
+<tr><td>1.1<br>0:00 to 0:18</td><td>It rains in Accra. For most people, it is a normal wet afternoon. A trader keeps her stall open. A driver waits in traffic. A school ends the day as usual.<i>Calm and warm. Slow pace.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>Three photos side by side: the market, the road, the school. Slow push-in.</td><td>Rain. Street sounds. No music.</td></tr>
+<tr><td>1.2<br>0:18 to 0:35</td><td>In Accra, a flood can build within hours. In June 2015, a flood affected 53,000 people. City officials have little time to act.<i>Lower and serious.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>The forecast map. The number 53,000 counts up.</td><td>The rain gets louder. A low tone starts.</td></tr>
 <tr class="part"><td colspan="4">Part 2 · How we build the solution</td></tr>
-<tr><td>2.1<br>0:35 to 1:10</td><td>A flood forecast for Accra already exists. The triage tool joins it with maps that show who is exposed.<i>Clear and confident.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the forecast layer and the exposure layer slide together.</td><td>Light music starts. A soft click on each layer.</td></tr>
-<tr><td>2.2<br>1:10 to 1:50</td><td>The tool writes a short brief. The brief lists the places to check first. Each line shows its source.<i>Even pace.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: zoom into the brief. Each source link lights up.</td><td>A soft tick on each line.</td></tr>
-<tr><td>2.3<br>1:50 to 2:20</td><td>An official reads the brief and approves it. The official decides. The tool does not.<i>Firm. Short pauses.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the review step. The brief turns green.</td><td>One clear confirm sound.</td></tr>
+<tr><td>2.1<br>0:35 to 1:10</td><td>A flood forecast for Accra already exists. The triage tool joins it with maps that show who is exposed.<i>Clear and confident.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the forecast layer and the exposure layer slide together.</td><td>Light music starts. A soft click on each layer.</td></tr>
+<tr><td>2.2<br>1:10 to 1:50</td><td>The tool writes a short brief. The brief lists the places to check first. Each line shows its source.<i>Even pace.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: zoom into the brief. Each source link lights up.</td><td>A soft tick on each line.</td></tr>
+<tr><td>2.3<br>1:50 to 2:20</td><td>An official reads the brief and approves it. The official decides. The tool does not.<i>Firm. Short pauses.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the review step. The brief turns green.</td><td>One clear confirm sound.</td></tr>
 <tr class="part"><td colspan="4">Part 3 · Impact and close</td></tr>
-<tr><td>3.1<br>2:20 to 3:00</td><td>The pilot runs for 24 months with Korle Klottey Municipal Assembly. It reaches about 20,000 people. With an early brief, the trader can move her goods in time.<i>Brighter and hopeful.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>The pilot area on the map, then the three photos again.</td><td>Music lifts. The rain fades. Logo sound.</td></tr>
+<tr><td>3.1<br>2:20 to 3:00</td><td>The pilot runs for 24 months with Korle Klottey Municipal Assembly. It reaches about 20,000 people. With an early brief, the trader can move her goods in time.<i>Brighter and hopeful.</i><div class="bx"><button class="sv-btn sv-btn--sm" type="button" data-chg2>Flag this row</button></div></td><td>The pilot area on the map, then the three photos again.</td><td>Music lifts. The rain fades. Logo sound.</td></tr>
 </tbody>
 </table>
 </div>
-<div class="appr" data-a="storyline" data-next="build" data-label="Approve the storyline"><button class="btn approve" type="button">Approve storyline</button></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+<div class="sv-approval" data-a="storyline" data-next="build" data-label="Approve the storyline"><button class="sv-btn sv-btn--approve" type="button">Approve storyline</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button></div>
 </section>
 
 <section class="view" id="build" hidden>
-<div><p class="eyebrow">Phase 3 · Make</p><h1>Claude builds the first cut</h1><p class="lead">The story is locked. You have nothing to do here. You can close the app; the build goes on in Claude Code.</p></div>
-<div class="card"><ol class="wait" id="build-list" style="margin-top:0">
-<li><b>Lock the storyline and the design</b><span>about 10 seconds</span><em class="tag">Waiting</em></li>
-<li><b>Make the voice, the sounds and the music</b><span>about 2 minutes</span><em class="tag">Waiting</em></li>
-<li><b>Build 6 scenes</b><span>about 6 minutes</span><em class="tag">Waiting</em></li>
-<li><b>Run the checks</b><span>about 1 minute</span><em class="tag">Waiting</em></li>
-<li><b>Render the first cut</b><span>about 4 minutes</span><em class="tag">Waiting</em></li>
+<div><p class="sv-eyebrow">Phase 3 · Make</p><h1 class="sv-h1">Claude builds the first cut</h1><p class="sv-lead">The story is locked. You have nothing to do here. You can close the app; the build goes on in Claude Code.</p></div>
+<div class="sv-card"><ol class="sv-wait" id="build-list" style="margin-top:0">
+<li><b>Lock the storyline and the design</b><span>about 10 seconds</span><em class="sv-tag">Waiting</em></li>
+<li><b>Make the voice, the sounds and the music</b><span>about 2 minutes</span><em class="sv-tag">Waiting</em></li>
+<li><b>Build 6 scenes</b><span>about 6 minutes</span><em class="sv-tag">Waiting</em></li>
+<li><b>Run the checks</b><span>about 1 minute</span><em class="sv-tag">Waiting</em></li>
+<li><b>Render the first cut</b><span>about 4 minutes</span><em class="sv-tag">Waiting</em></li>
 </ol></div>
-<p class="fine">In this prototype the build takes a few seconds.</p>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn" type="button" id="build-again">Run it again</button><button class="btn pri" type="button" id="build-go" data-go="checks" disabled>See the check results</button></div>
+<p class="sv-fine">In this prototype the build takes a few seconds.</p>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn" type="button" id="build-again">Run it again</button><button class="sv-btn sv-btn--primary" type="button" id="build-go" data-go="checks" disabled>See the check results</button></div>
 </section>
 
 <section class="view" id="checks" hidden>
-<div><p class="eyebrow">Phase 3 · Make</p><h1>The checks passed</h1><p class="lead">Claude checks each cut against the rules before you see it.</p></div>
-<div class="card"><ul class="checks">
+<div><p class="sv-eyebrow">Phase 3 · Make</p><h1 class="sv-h1">The checks passed</h1><p class="sv-lead">Claude checks each cut against the rules before you see it.</p></div>
+<div class="sv-card"><ul class="checks">
 <li>The length is 2:54. Your brief asks for 2 to 3 minutes.</li>
 <li>Colours, fonts and logos follow the SERVIR Design System.</li>
 <li>Text size and contrast pass. Captions are present.</li>
@@ -235,70 +237,70 @@
 <li>The narration is plain English. The longest sentence has 12 words.</li>
 <li>All assets come from your folder.</li>
 </ul></div>
-<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="editor">Open the first cut</button></div>
+<div class="sv-actions"><button class="sv-btn" type="button" data-back>Back</button><button class="sv-btn sv-btn--primary" type="button" data-go="editor">Open the first cut</button></div>
 </section>
 
 <section class="view" id="editor" hidden>
 <div class="side">
 <div class="tabs" role="tablist" aria-label="Side panel"><button class="tab" type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button class="tab" type="button" role="tab" data-tab="comments" aria-selected="false">Comments</button><button class="tab" type="button" role="tab" data-tab="history" aria-selected="false">History</button></div>
 <div class="pane" data-pane="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
-<form class="cform" id="chatform"><label for="chat-input" class="sr">Tell Claude what to change</label><input type="text" id="chat-input" placeholder="Tell Claude what to change" autocomplete="off"><button class="btn pri sm" type="submit">Send</button></form></div>
+<form class="cform" id="chatform"><label for="chat-input" class="sr">Tell Claude what to change</label><input class="sv-input" type="text" id="chat-input" placeholder="Tell Claude what to change" autocomplete="off"><button class="sv-btn sv-btn--primary sv-btn--sm" type="submit">Send</button></form></div>
 <div class="pane" data-pane="comments" hidden><ul class="list" id="cm-list"></ul>
-<form class="cform" id="cmform" style="flex-wrap:wrap"><span class="fine" id="cm-at" style="flex-basis:100%">At 0:42</span><label for="cm-input" class="sr">Comment</label><input type="text" id="cm-input" placeholder="Write a comment" autocomplete="off"><button class="btn sm" type="submit">Add</button></form></div>
+<form class="cform" id="cmform" style="flex-wrap:wrap"><span class="sv-fine" id="cm-at" style="flex-basis:100%">At 0:42</span><label for="cm-input" class="sr">Comment</label><input class="sv-input" type="text" id="cm-input" placeholder="Write a comment" autocomplete="off"><button class="sv-btn sv-btn--sm" type="submit">Add</button></form></div>
 <div class="pane" data-pane="history" hidden><ul class="list" id="hs-list"></ul></div>
 </div>
 <div class="pv">
 <div class="pvbar"><div class="tabs" role="tablist" aria-label="Preview" style="padding:0;border:0"><button class="tab" type="button" role="tab" data-vtab="video" aria-selected="true">Video</button><button class="tab" type="button" role="tab" data-vtab="story" aria-selected="false">Storyline</button></div>
 <span style="flex:1"></span>
-<label for="ver" class="sr">Version</label><select id="ver"><option>Version 1</option></select>
-<a class="lnk" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a>
-<button class="btn approve sm" type="button" id="final">Approve final video</button></div>
-<div class="stage" data-vpane="video"><span class="frame a live"><span class="hl" id="f-hl">2.1 Forecast</span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap" id="f-cap">The triage tool joins the forecast with maps that show who is exposed.</span></span></div>
+<label for="ver" class="sr">Version</label><select class="sv-input" id="ver"><option>Version 1</option></select>
+<a class="sv-link" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a>
+<button class="sv-btn sv-btn--approve sv-btn--sm" type="button" id="final">Approve final video</button></div>
+<div class="stage" data-vpane="video"><span class="sv-frame a live"><span class="hl" id="f-hl">2.1 Forecast</span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap" id="f-cap">The triage tool joins the forecast with maps that show who is exposed.</span></span></div>
 <ul class="list slp" id="sl-list" data-vpane="story" hidden></ul>
-<div class="ctl"><button class="btn sm" type="button" id="play">Play</button><span class="tnow" id="tnow">0:42 / 2:54</span><span style="flex:1"></span><button class="btn sm" type="button" id="tool-c">Comment here</button></div>
+<div class="ctl"><button class="sv-btn sv-btn--sm" type="button" id="play">Play</button><span class="tnow" id="tnow">0:42 / 2:54</span><span style="flex:1"></span><button class="sv-btn sv-btn--sm" type="button" id="tool-c">Comment here</button></div>
 </div>
 <div class="tlw">
-<div id="selbar"><span id="sel-t">Click a clip to select it. Click the timeline to move the playhead.</span><span id="nudge" hidden><button class="btn sm" type="button" data-d="-0.5">0.5 s earlier</button> <button class="btn sm" type="button" data-d="0.5">0.5 s later</button></span><span class="fine" id="fixed" hidden>Scene and caption times follow the voice.</span></div>
+<div id="selbar"><span id="sel-t">Click a clip to select it. Click the timeline to move the playhead.</span><span id="nudge" hidden><button class="sv-btn sv-btn--sm" type="button" data-d="-0.5">0.5 s earlier</button> <button class="sv-btn sv-btn--sm" type="button" data-d="0.5">0.5 s later</button></span><span class="sv-fine" id="fixed" hidden>Scene and caption times follow the voice.</span></div>
 <div id="lanes"></div>
 </div>
 </section>
 
 <section class="view" id="delivered" hidden>
-<div><p class="eyebrow">Phase 4 · Review</p><h1>Your video is ready</h1><p class="lead">You approved the final version. Claude rendered it at full quality and saved these files in your project folder on this computer.</p></div>
-<div class="card"><h2><code>05_Outputs/final</code></h2>
-<ul class="rows">
+<div><p class="sv-eyebrow">Phase 4 · Review</p><h1 class="sv-h1">Your video is ready</h1><p class="sv-lead">You approved the final version. Claude rendered it at full quality and saved these files in your project folder on this computer.</p></div>
+<div class="sv-card"><h2 class="sv-h2"><code>05_Outputs/final</code></h2>
+<ul class="sv-rows">
 <li><b>final-video.mp4</b><span>2:54, full quality</span></li>
 <li><b>captions-en.srt</b><span>English captions</span></li>
 <li><b>ai-disclosure.md</b><span>Says which parts are AI-made: the voice, the sound effects and the music</span></li>
 <li><b>source-project</b><span>The scenes, for later changes</span></li>
 </ul>
-<div class="act"><a class="btn pri" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a><a class="btn" href="https://drive.google.com/drive/folders/sample-folder">Open the Drive folder</a><button class="btn" type="button" data-go="home">Back to your videos</button></div>
-<p class="fine">Upload the MP4 to <code>05_Outputs</code> in your Drive folder. If Google Drive for desktop is connected on this computer, Servid has copied these files there already.</p></div>
+<div class="sv-actions"><a class="sv-btn sv-btn--primary" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a><a class="sv-btn" href="https://drive.google.com/drive/folders/sample-folder">Open the Drive folder</a><button class="sv-btn" type="button" data-go="home">Back to your videos</button></div>
+<p class="sv-fine">Upload the MP4 to <code>05_Outputs</code> in your Drive folder. If Google Drive for desktop is connected on this computer, Servid has copied these files there already.</p></div>
 </section>
 
 </main>
 
 <aside class="drawer" id="drawer" aria-label="Ask Claude" hidden>
-<div class="dhead"><b>Ask Claude</b><button class="btn sm" type="button" id="dclose">Close</button></div>
+<div class="dhead"><b>Ask Claude</b><button class="sv-btn sv-btn--sm" type="button" id="dclose">Close</button></div>
 <div class="msgs" id="dmsgs" aria-live="polite"></div>
-<form class="cform" id="dform"><label for="d-input" class="sr">Question for Claude</label><input type="text" id="d-input" placeholder="Ask about this step" autocomplete="off"><button class="btn pri sm" type="submit">Send</button></form>
+<form class="cform" id="dform"><label for="d-input" class="sr">Question for Claude</label><input class="sv-input" type="text" id="d-input" placeholder="Ask about this step" autocomplete="off"><button class="sv-btn sv-btn--primary sv-btn--sm" type="submit">Send</button></form>
 </aside>
 
-<dialog id="modal" aria-labelledby="m-title"><form id="mform">
-<div class="mhead"><h2 id="m-title">Edit the brief</h2><button class="btn sm" type="button" id="m-x">Close</button></div>
-<div class="mbody" id="m-body"></div>
-<div class="mfoot"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="m-cancel">Cancel</button><span class="fine" id="m-note"></span></div>
+<dialog class="sv-dialog" id="modal" aria-labelledby="m-title"><form id="mform">
+<div class="sv-dialog__head"><h2 class="sv-h2" id="m-title">Edit the brief</h2><button class="sv-btn sv-btn--sm" type="button" id="m-x">Close</button></div>
+<div class="sv-dialog__body" id="m-body"></div>
+<div class="sv-dialog__foot"><button class="sv-btn sv-btn--primary" type="submit">Save</button><button class="sv-btn" type="button" id="m-cancel">Cancel</button><span class="sv-fine" id="m-note"></span></div>
 </form></dialog>
-<dialog id="ccm" aria-labelledby="c-title">
-<div class="mhead"><h2 id="c-title">Continue in Claude Code</h2><button class="btn sm" type="button" id="c-x">Close</button></div>
-<div class="mbody"><p id="c-lead"></p>
-<p class="fine">Servid saves each step in your project folder, in <code>04_Working</code>. Claude Code reads the same files, so you do not start again. Changes that you make there show here when you come back.</p>
-<ul class="rows" id="c-rows"></ul>
-<p class="fine" id="c-cmd">In Claude Code, open the project folder and type <code>/servid continue</code></p></div>
+<dialog class="sv-dialog" id="ccm" aria-labelledby="c-title">
+<div class="sv-dialog__head"><h2 class="sv-h2" id="c-title">Continue in Claude Code</h2><button class="sv-btn sv-btn--sm" type="button" id="c-x">Close</button></div>
+<div class="sv-dialog__body"><p id="c-lead"></p>
+<p class="sv-fine">Servid saves each step in your project folder, in <code>04_Working</code>. Claude Code reads the same files, so you do not start again. Changes that you make there show here when you come back.</p>
+<ul class="sv-rows" id="c-rows"></ul>
+<p class="sv-fine" id="c-cmd">In Claude Code, open the project folder and type <code>/servid continue</code></p></div>
 </dialog>
-<dialog id="route" aria-labelledby="r-title">
-<div class="mhead"><h2 id="r-title">Four phases, like a job with a video editor</h2><button class="btn sm" type="button" id="r-x">Close</button></div>
-<div class="mbody"><p class="fine">You hire an editor. You brief them. They send a script, then a first cut. You send notes until it is right. Servid keeps that order and adds SERVIR rules at each step.</p>
+<dialog class="sv-dialog" id="route" aria-labelledby="r-title">
+<div class="sv-dialog__head"><h2 class="sv-h2" id="r-title">Four phases, like a job with a video editor</h2><button class="sv-btn sv-btn--sm" type="button" id="r-x">Close</button></div>
+<div class="sv-dialog__body"><p class="sv-fine">You hire an editor. You brief them. They send a script, then a first cut. You send notes until it is right. Servid keeps that order and adds SERVIR rules at each step.</p>
 <div class="flow"><svg viewBox="0 48 1280 256" role="img" aria-label="Flow from idea to video through four phases: Brief, Write, Make and Review. A person approves after Brief, twice in Write and at the end of Review. An automatic check runs after Make. Notes from Review go back to Make or to Write.">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <text class="t3" x="216" y="68" text-anchor="middle" fill="currentColor">YOU BRING</text>
@@ -351,7 +353,7 @@
 <path class="back" d="M1026 164V288H476V168" marker-end="url(#ah)"/>
 <text class="t4" x="751" y="281" text-anchor="middle" fill="currentColor">Story or narration note: you approve the storyline again first</text>
 </svg></div>
-<p class="fine">Each amber diamond is an approval by a person. A note about pictures or sound goes back to Make. A note about the story goes back to Write, so the script and the video never disagree.</p></div>
+<p class="sv-fine">Each amber diamond is an approval by a person. A note about pictures or sound goes back to Make. A note about the story goes back to Write, so the script and the video never disagree.</p></div>
 </dialog>
 
 <script src="js/state.js"></script>

@@ -34,8 +34,8 @@ function drawEd(){
 function drawSide(){
   var cl=$('#cm-list');cl.textContent='';
   CM.forEach(function(c){var li=el('li');li.appendChild(el('b','',tm(c.t)));li.appendChild(el('span','',c.x));li.appendChild(el('em','',c.on));
-    if(c.st)li.appendChild(el('span','tag '+(c.st==='Resolved'?'ok':'def'),c.st));
-    else li.appendChild(btn('btn sm','Send to Claude',function(e){e.stopPropagation();c.st='Sent to Claude';tab('tab','chat');drawSide();ask('At '+tm(c.t)+', on '+c.on+': '+c.x)}));
+    if(c.st)li.appendChild(el('span','sv-tag sv-tag--'+(c.st==='Resolved'?'done':'default'),c.st));
+    else li.appendChild(btn('sv-btn sv-btn--sm','Send to Claude',function(e){e.stopPropagation();c.st='Sent to Claude';tab('tab','chat');drawSide();ask('At '+tm(c.t)+', on '+c.on+': '+c.x)}));
     li.onclick=function(){S.t=c.t;drawEd()};cl.appendChild(li)});
   var hl=$('#hs-list');hl.textContent='';
   H.slice().reverse().forEach(function(h){var li=el('li');li.appendChild(el('b','',h[0]));li.appendChild(el('span','',h[1]));li.appendChild(el('em','','at '+tm(h[2])));li.onclick=function(){S.t=h[2];drawEd()};hl.appendChild(li)});
@@ -53,7 +53,7 @@ function ask(v){
   if(/\b(say|says|said|narrat\w*|word\w*|script|sentence|voice-?over)\b/i.test(v)){
     S.pend++;$('#final').disabled=true;say('c','This changes the narration. Approve the storyline change first. Then I apply it.');
     var card=el('div','m gatecard');card.appendChild(el('b','','Storyline change'));card.appendChild(el('span','',short));
-    card.appendChild(btn('btn approve sm','Approve storyline change',function(){card.remove();S.pend--;$('#final').disabled=S.pend>0;log('You','Approved a storyline change',S.t);done('Changed the narration and timed the scene again')}));
+    card.appendChild(btn('sv-btn sv-btn--approve sv-btn--sm','Approve storyline change',function(){card.remove();S.pend--;$('#final').disabled=S.pend>0;log('You','Approved a storyline change',S.t);done('Changed the narration and timed the scene again')}));
     $('#msgs').appendChild(card);$('#msgs').scrollTop=1e6;
   }else setTimeout(function(){done('Applied: '+short)},quick?0:500);
 }
@@ -67,7 +67,7 @@ $('#lanes').onclick=function(e){var r=$('.ov').getBoundingClientRect();if(e.clie
 $('#play').onclick=function(){var b=this;if(S.play){clearInterval(S.play);S.play=null;b.textContent='Play';return}
   b.textContent='Pause';if(S.t>=D)S.t=0;S.play=setInterval(function(){S.t=Math.min(D,S.t+1);drawEd();if(S.t>=D){clearInterval(S.play);S.play=null;b.textContent='Play'}},250)};
 $('#final').onclick=function(){S.appr.final=true;log('You','Approved the final video',S.t);go('delivered')};
-function fit(){var s=$('.stage'),f=$('.stage .frame');if(!s||!s.clientWidth)return;var wide=innerWidth>=980;f.style.width=Math.max(200,Math.min(s.clientWidth-24,wide?(s.clientHeight-24)*16/9:9999))+'px'}
+function fit(){var s=$('.stage'),f=$('.stage .sv-frame');if(!s||!s.clientWidth)return;var wide=innerWidth>=980;f.style.width=Math.max(200,Math.min(s.clientWidth-24,wide?(s.clientHeight-24)*16/9:9999))+'px'}
 enter.editor=function(){drawTL();drawEd();fit()};
 addEventListener('resize',function(){if(cur()==='editor')fit()});
 SC.forEach(function(s,k){var li=el('li');li.appendChild(el('b','',s[0]));li.appendChild(el('span','',s[4]));li.appendChild(el('em','',s[1]+' · starts '+tm(s[2])));li.onclick=function(){S.t=s[2];drawEd()};$('#sl-list').appendChild(li)});

@@ -5,9 +5,9 @@ var $=P.$,$$=P.$$,el=P.el,btn=P.btn,S=P.S,quick=P.quick,enter=P.enter,run=P.run,
 /* connect */
 function conn(){
   $('#cc-off').hidden=S.cc;$('#cc-on').hidden=!S.cc;
-  var p=$('#ccpill');p.textContent='Claude Code: '+(S.cc?'connected':'not connected');p.className='tag '+(S.cc?'ok':'flag');
+  var p=$('#ccpill');p.textContent='Claude Code: '+(S.cc?'connected':'not connected');p.className='sv-tag sv-tag--'+(S.cc?'done':'flag');
   $('#drive-btn').hidden=S.drive;$('#drive-tag').hidden=!S.drive;
-  var e=$('#el-tag');e.textContent=S.el?'Connected':'Later';e.className='tag '+(S.el?'ok':'');
+  var e=$('#el-tag');e.textContent=S.el?'Connected':'Later';e.className='sv-tag'+(S.el?' sv-tag--done':'');
   $('#cc-go').disabled=!(S.cc&&S.drive);
 }
 $('#cc-check').onclick=function(){var b=this;b.disabled=true;b.textContent='Checking';setTimeout(function(){S.cc=true;conn()},quick?0:700)};
@@ -20,7 +20,7 @@ $('#copy-btn').onclick=function(){var l=$('#f-link');if(!l.value.trim()){$('#lin
   $('#link-hint').hidden=true;this.disabled=true;$('#copy-list').hidden=false;run($('#copy-list'),function(){$('#copy-done').hidden=false})};
 function chk(){
   $('#scr-t').textContent=(S.ok?'3 screenshots':'1 of 3 screenshots')+' in 02_Assets/screenshots';
-  var g=$('#scr-g');g.textContent=S.ok?'Found':'Add 2 more';g.className='tag '+(S.ok?'ok':'flag');
+  var g=$('#scr-g');g.textContent=S.ok?'Found':'Add 2 more';g.className='sv-tag sv-tag--'+(S.ok?'done':'flag');
   $('#check-wait').hidden=S.ok;$('#check-ok').hidden=!S.ok;$('#check-go').disabled=!S.ok;
 }
 $('#recheck').onclick=function(){var b=this;b.disabled=true;$('#pull-list').hidden=false;run($('#pull-list'),function(){S.ok=true;chk()})};
@@ -32,38 +32,38 @@ var Q=[{q:'How long should the video be?',o:['About 1 minute','2 to 3 minutes','
  {q:'When do you need the video?',o:['This week','In two weeks','This month','No deadline']}],qi=-1;
 function gaps(){$('#found').hidden=qi>=0;$('#qcard').hidden=qi<0||qi>=Q.length;$('#qdone').hidden=qi<Q.length;if(qi>=0&&qi<Q.length)drawQ()}
 function drawQ(){
-  var q=Q[qi],c=$('#qcard'),box=el('div','choices'),other,next;c.textContent='';
-  c.appendChild(el('p','eyebrow','Question '+(qi+1)+' of '+Q.length));c.appendChild(el('h2','',q.q));if(q.h)c.appendChild(el('p','fine',q.h));
+  var q=Q[qi],c=$('#qcard'),box=el('div','sv-choices'),other,next;c.textContent='';
+  c.appendChild(el('p','sv-eyebrow','Question '+(qi+1)+' of '+Q.length));c.appendChild(el('h2','sv-h2',q.q));if(q.h)c.appendChild(el('p','sv-fine',q.h));
   function pick(v){S.ans[qi]=v;next.disabled=!v}
-  if(q.open){other=el('textarea');other.rows=3;other.id='q-text';other.setAttribute('aria-label',q.q);other.placeholder='Type your answer';other.value=S.ans[qi]||'';other.oninput=function(){pick(other.value.trim())};box.appendChild(other)}
+  if(q.open){other=el('textarea','sv-input');other.rows=3;other.id='q-text';other.setAttribute('aria-label',q.q);other.placeholder='Type your answer';other.value=S.ans[qi]||'';other.oninput=function(){pick(other.value.trim())};box.appendChild(other)}
   else{
-    other=el('input');other.type='text';other.id='q-other';other.setAttribute('aria-label','Your own answer');other.placeholder='Type your answer';other.hidden=true;other.oninput=function(){pick(other.value.trim())};
-    q.o.concat(['Other']).forEach(function(o){var b=btn('choice',o,function(){
-      $$('.choice',box).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+    other=el('input','sv-input');other.type='text';other.id='q-other';other.setAttribute('aria-label','Your own answer');other.placeholder='Type your answer';other.hidden=true;other.oninput=function(){pick(other.value.trim())};
+    q.o.concat(['Other']).forEach(function(o){var b=btn('sv-choice',o,function(){
+      $$('.sv-choice',box).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
       if(o==='Other'||o===q.t){other.hidden=false;other.focus();pick(other.value.trim())}else{other.hidden=true;pick(o)}});
       b.setAttribute('aria-pressed',S.ans[qi]===o?'true':'false');box.appendChild(b)});
     box.appendChild(other);
   }
   c.appendChild(box);
-  var act=el('div','act');act.appendChild(btn('btn','Back',function(){qi--;gaps()}));
-  next=btn('btn pri',qi===Q.length-1?'Finish':'Next',function(){qi++;gaps()});next.disabled=!S.ans[qi];act.appendChild(next);c.appendChild(act);
+  var act=el('div','sv-actions');act.appendChild(btn('sv-btn','Back',function(){qi--;gaps()}));
+  next=btn('sv-btn sv-btn--primary',qi===Q.length-1?'Finish':'Next',function(){qi++;gaps()});next.disabled=!S.ans[qi];act.appendChild(next);c.appendChild(act);
 }
 $('#found-ok').onclick=function(){qi=0;gaps()};
 $('#q-again').onclick=function(){qi=0;gaps()};
-$$('#found [data-chg]').forEach(function(b){b.onclick=function(){var s=el('select');s.setAttribute('aria-label','Change the answer');b.dataset.chg.split('|').forEach(function(o){s.appendChild(el('option','',o))});b.parentNode.replaceChild(s,b.previousElementSibling);b.remove()}});
+$$('#found [data-chg]').forEach(function(b){b.onclick=function(){var s=el('select','sv-input');s.setAttribute('aria-label','Change the answer');b.dataset.chg.split('|').forEach(function(o){s.appendChild(el('option','',o))});b.parentNode.replaceChild(s,b.previousElementSibling);b.remove()}});
 
 /* option cards */
-$$('#lookopts .opt').forEach(function(b){b.onclick=function(){$$('#lookopts .opt').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});$('#ref-note').hidden=b.dataset.look!=='ref';$('#bf-type').textContent='Platform walkthrough · '+(b.dataset.look==='ref'?'your own reference video':$('strong',b).textContent)}});
-$$('#mood .opt').forEach(function(b){b.onclick=function(){$$('#mood .opt').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});var d=b.dataset.dir;$('#mix-box').hidden=d!=='mix';
-  if(d!=='mix')$$('.frame.live').forEach(function(f){f.className='frame live '+d})}});
+$$('#lookopts .sv-option').forEach(function(b){b.onclick=function(){$$('#lookopts .sv-option').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});$('#ref-note').hidden=b.dataset.look!=='ref';$('#bf-type').textContent='Platform walkthrough · '+(b.dataset.look==='ref'?'your own reference video':$('strong',b).textContent)}});
+$$('#mood .sv-option').forEach(function(b){b.onclick=function(){$$('#mood .sv-option').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});var d=b.dataset.dir;$('#mix-box').hidden=d!=='mix';
+  if(d!=='mix')$$('.sv-frame.live').forEach(function(f){f.className='sv-frame live '+d})}});
 
 /* confirm or ask for a change */
 document.addEventListener('click',function(e){
   var b=e.target.closest('[data-ok],[data-chg2],[data-send]');if(!b)return;var bx=b.closest('.bx');
-  if(b.hasAttribute('data-ok')){bx.textContent='';bx.appendChild(el('span','tag ok','Confirmed'))}
-  else if(b.hasAttribute('data-chg2')){bx.textContent='';var t=el('textarea');t.rows=2;t.placeholder='What should change?';t.setAttribute('aria-label','What should change?');
-    var s=el('button','btn sm','Send to Claude');s.type='button';s.setAttribute('data-send','');bx.appendChild(t);bx.appendChild(s);t.focus()}
-  else{bx.textContent='';bx.appendChild(el('span','tag def','Change sent to Claude'))}
+  if(b.hasAttribute('data-ok')){bx.textContent='';bx.appendChild(el('span','sv-tag sv-tag--done','Confirmed'))}
+  else if(b.hasAttribute('data-chg2')){bx.textContent='';var t=el('textarea','sv-input');t.rows=2;t.placeholder='What should change?';t.setAttribute('aria-label','What should change?');
+    var s=el('button','sv-btn sv-btn--sm','Send to Claude');s.type='button';s.setAttribute('data-send','');bx.appendChild(t);bx.appendChild(s);t.focus()}
+  else{bx.textContent='';bx.appendChild(el('span','sv-tag sv-tag--default','Change sent to Claude'))}
 });
 
 /* voice */

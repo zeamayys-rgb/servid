@@ -21,7 +21,7 @@ function show(id){
   var proj=i>1;
   document.body.classList.toggle('ed',id==='editor');
   $('#track').hidden=!proj;$('#proj').hidden=!proj;$('#ask').hidden=!proj||id==='editor';
-  $$('.clips a').forEach(function(a){var k=order.indexOf(a.hash.slice(1));a.classList.toggle('cur',k===i);a.classList.toggle('done',k<S.far&&k!==i);
+  $$('.sv-step').forEach(function(a){var k=order.indexOf(a.hash.slice(1));a.classList.toggle('sv-step--done',k<S.far&&k!==i);
     if(k===i){a.setAttribute('aria-current','step');if(a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
   $('#drawer').hidden=true;
   if(enter[id])enter[id]();
@@ -36,9 +36,9 @@ document.addEventListener('click',function(e){
 });
 
 /* waiting lists */
-function mark(li,t,c){var e=$('em',li);e.textContent=t;e.className='tag '+c}
+function mark(li,t,c){var e=$('em',li);e.textContent=t;e.className='sv-tag'+(c?' sv-tag--'+c:'')}
 function run(list,done,ms){var li=$$('li',list),n=0;li.forEach(function(x){mark(x,'Waiting','')});
-  (function step(){if(n>=li.length){if(done)done();return}mark(li[n],'Working','def');setTimeout(function(){mark(li[n],'Done','ok');n++;step()},quick?0:(ms||700))})()}
+  (function step(){if(n>=li.length){if(done)done();return}mark(li[n],'Working','default');setTimeout(function(){mark(li[n],'Done','done');n++;step()},quick?0:(ms||700))})()}
 
 /* a chat message: for the editor chat and the Ask Claude drawer */
 function say(w,x,box){var m=el('div','m '+w,x);box=box||$('#msgs');box.appendChild(m);box.scrollTop=1e6;return m}
