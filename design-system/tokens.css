@@ -1,0 +1,121 @@
+/* Servid Design System — generated from tokens.json */
+:root, [data-theme="light"] {
+  --page: #f6f3ee; /* The paper ground of every screen. Never pure white, never grey. */
+  --sheet: #faf8f4; /* Docked panels that sit on the page: the chat side panel, the timeline, the Ask Claude drawer. */
+  --card: #fefdfb; /* Cards, buttons, inputs, tags and dialogs. The lightest surface. */
+  --sunken: #eeeae3; /* Recessed fills: inline code, the off state of a switch, disabled inputs, empty tracks. */
+  --ink: #1d1b18; /* Headings, labels, strong text, the 1.5px outline of anything selected, and the hard drop shadow. 16:1 on page. */
+  --body: #34302b; /* Running text on page, sheet and card (12:1 on page). */
+  --muted: #6b665e; /* Secondary text: leads, fine print, field labels (5.2:1 on page, 5.6:1 on card). Not for text on sunken below 12px. */
+  --line: #e0dacf; /* Hairlines: card borders, row dividers, the lines under the header and the step track. */
+  --line-2: #c9c1b3; /* Stronger hairline: input borders, step chips that are not reached yet, panel edges. */
+  --edge: #3a362f; /* The 1px outline and 1.5px bottom shadow of a resting button, tag or choice. */
+  --blue: #cfe2f1; /* YOU: the next action. Primary button, the current step, a selected choice. Ink text on it is 12:1. */
+  --blue-soft: #e3eef6; /* A quiet blue: tags for a default that Servid chose, messages written by the requester. */
+  --mint: #d9ebd3; /* CLAUDE and DONE: finished steps, Saved and Done tags, messages written by Claude. */
+  --ok: #3f6a2a; /* The check mark of a passed check (6.4:1 on card). Marks only, not fills. */
+  --amber: #ffcf85; /* APPROVAL BY A PERSON, and nothing else: the approval diamond, the on state of the approval switch, the Approve button. */
+  --amber-soft: #fbe6c2; /* Warnings and waiting states that a person must read: the warning box, a flag tag. */
+  --amber-ink: #5c3d00; /* Text on amber-soft (8.6:1). */
+  --lilac: #e6def3; /* The sound-effects track in the timeline. A track colour only; it carries no state. */
+  --focus: #2380b0; /* The 3px focus ring (SERVIR blue). Rings and links to SERVIR only, never a fill in the app. */
+  --shadow-rest: 0 1.5px 0 #3a362f; /* Resting button, tag and choice: a 1.5px ledge in edge under the outline. */
+  --shadow-pop: 1.5px 2.5px 0 #1d1b18; /* The hard drop shadow. Marks the one thing to press or the thing that is selected: primary and approve buttons, the current step, a selected option, the switch. */
+  --shadow-lift: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 0 rgba(60,50,35,.06), 0 10px 22px -16px rgba(60,50,35,.35); /* Cards. The only soft shadow in the system; keep it this faint. */
+  --shadow-dialog: 4px 6px 0 #1d1b18; /* Dialogs: the pop shadow at dialog size. */
+}
+:root {
+  --space-1: 4px; /* Gap between step chips; gap inside a tag row. */
+  --space-2: 8px; /* Gap between a label and its field; between stacked choices. */
+  --space-3: 10px; /* Gap between buttons in an action row. */
+  --space-4: 14px; /* Gap between cards in a grid; button side padding. */
+  --space-5: 18px; /* Card padding; gap between the blocks of a screen. */
+  --space-6: 20px; /* Side padding of the header, the step track and the page. */
+  --space-7: 30px; /* Top padding of a guided screen. */
+  --space-8: 48px; /* Bottom padding of a guided screen. */
+  --radius-sm: 5px; /* Inline code. */
+  --radius-md: 8px; /* Buttons, inputs, choices, step chips. */
+  --radius-lg: 12px; /* Cards and warning boxes. */
+  --radius-xl: 14px; /* Dialogs. */
+  --radius-pill: 999px; /* Tags and the switch. */
+  --border-hair: 1px; /* Hairlines and resting outlines. */
+  --border-ink: 1.5px; /* The ink outline of a selected or primary thing. Always with shadow-pop. */
+  --focus-ring: 3px; /* Width of the focus ring, 2px away from the element. */
+  --measure: 780px; /* Width of the column on a guided screen: one task, one column. */
+  --control: 36px; /* Height of a button and an input. */
+  --control-sm: 28px; /* Height of a small button in the header and in dialog heads. */
+  --chip: 30px; /* Height of a step chip in the track. */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-display: 800 24px/1.15 var(--font-mono); /* The one heading of a screen. Sentence case. Ink. */
+  --text-wordmark: 800 18px/1.2 var(--font-mono); /* The product name in the header. There is no logo; this is the mark. */
+  --text-title: 800 15px/1.3 var(--font-mono); /* Card and dialog headings, option names. */
+  --text-body: 400 13px/1.6 var(--font-mono); /* All running text. Body colour. */
+  --text-strong: 600 13px/1.6 var(--font-mono); /* Button labels, file names, the label of a row. Ink. */
+  --text-fine: 400 12px/1.6 var(--font-mono); /* Notes and hints under a control. Muted. */
+  --text-code: 600 12px/1.6 var(--font-mono); /* File and folder names, commands. Ink on sunken. */
+  --text-eyebrow: 700 11px/1.5 var(--font-mono); /* Uppercase. The phase line above a heading, field labels, phase names in the track. */
+  --text-tag: 600 11px/1.5 var(--font-mono); /* Text in a tag. Sentence case, one or two words. */
+}
+.display {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.wordmark {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.title {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.strong {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.fine {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+}

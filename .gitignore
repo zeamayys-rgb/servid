@@ -1,0 +1,19 @@
+# Installed tools and caches
+node_modules/
+.hf-cache/
+.hyperframes/
+
+# Rendered video, stills and audio. Test audio was made on a free ElevenLabs plan and stays internal.
+renders/
+stills/
+*.mp4
+*.mp3
+*.wav
+
+# Local video project folders (one per video, copied from Drive)
+SERVIR-Video_*/
+projects/
+
+# Secrets and system files
+.env*
+.DS_Store

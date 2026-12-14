@@ -1,0 +1,134 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Roboto Condensed";
+      font-weight: 700;
+      src: url("assets/fonts/roboto-condensed-latin-700-normal.woff2") format("woff2");
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      background: #0b1c28;
+      color: #fff;
+      font-family: Roboto, sans-serif;
+    }
+    #s1-tiles {
+      position: absolute;
+      left: 132px;
+      top: 120px;
+      width: 1656px;
+      height: 620px;
+      display: flex;
+      gap: 48px;
+    }
+    .s1-tile {
+      position: relative;
+      flex: 1;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #12303f;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .s1-art {
+      position: absolute;
+      inset: 0;
+    }
+    .s1-art svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* Rain: thin slanted lines, cut into dashes by the mask. */
+    .s1-rain {
+      position: absolute;
+      left: -20%;
+      top: -100%;
+      width: 140%;
+      height: 200%;
+      background: repeating-linear-gradient(
+        100deg,
+        transparent 0 38px,
+        rgba(255, 255, 255, 0.22) 38px 40px,
+        transparent 40px 71px
+      );
+      -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 44px, transparent 44px 124px);
+      mask-image: repeating-linear-gradient(0deg, #000 0 44px, transparent 44px 124px);
+    }
+    .s1-tag {
+      position: absolute;
+      left: 28px;
+      bottom: 24px;
+      font: 700 30px/1 "Roboto Condensed", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .s1-ph {
+      position: absolute;
+      right: 24px;
+      top: 22px;
+      font: 400 28px/1 Roboto, sans-serif;
+      color: #c9d6de;
+    }
+  </style>
+  <div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+    <div id="s1-tiles" class="clip" data-start="0" data-duration="6" data-track-index="0">
+      <div class="s1-tile" data-layout-allow-overflow>
+        <div class="s1-art">
+          <svg viewBox="0 0 520 620" preserveAspectRatio="xMidYMid slice">
+            <rect width="520" height="620" fill="#12303f" />
+            <rect x="110" y="110" width="300" height="330" rx="8" fill="#1b4a63" />
+            <path d="M260 110v330M110 275h300" stroke="#0b1c28" stroke-width="14" />
+            <rect x="90" y="440" width="340" height="22" rx="6" fill="#2380b0" />
+          </svg>
+        </div>
+        <div class="s1-rain"></div>
+        <div class="s1-ph">Placeholder</div>
+        <div class="s1-tag">Room</div>
+      </div>
+      <div class="s1-tile" data-layout-allow-overflow>
+        <div class="s1-art">
+          <svg viewBox="0 0 520 620" preserveAspectRatio="xMidYMid slice">
+            <rect width="520" height="620" fill="#12303f" />
+            <rect x="40" y="150" width="150" height="300" fill="#1b4a63" />
+            <rect x="330" y="200" width="150" height="250" fill="#1b4a63" />
+            <polygon points="150,620 370,620 295,300 225,300" fill="#0b1c28" />
+            <path d="M260 330v40M260 410v60M260 520v80" stroke="#c9d6de" stroke-width="6" />
+            <ellipse cx="400" cy="560" rx="70" ry="14" fill="#2380b0" />
+          </svg>
+        </div>
+        <div class="s1-rain"></div>
+        <div class="s1-ph">Placeholder</div>
+        <div class="s1-tag">Street</div>
+      </div>
+      <div class="s1-tile" data-layout-allow-overflow>
+        <div class="s1-art">
+          <svg viewBox="0 0 520 620" preserveAspectRatio="xMidYMid slice">
+            <rect width="520" height="620" fill="#12303f" />
+            <path d="M110 330A150 150 0 0 1 410 330Z" fill="#2380b0" />
+            <path d="M260 330v170" stroke="#c9d6de" stroke-width="8" />
+            <rect x="150" y="500" width="220" height="26" rx="6" fill="#1b4a63" />
+          </svg>
+        </div>
+        <div class="s1-rain"></div>
+        <div class="s1-ph">Placeholder</div>
+        <div class="s1-tag">Market</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // Tiles arrive one after the other.
+    tl.fromTo(
+      ".s1-tile",
+      { opacity: 0, scale: 0.94, filter: "blur(12px)" },
+      { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.6, ease: "expo.out", stagger: 0.14 },
+      0.15,
+    );
+    // Slow push-in on each picture; rain falls at a constant speed.
+    tl.fromTo(".s1-art", { scale: 1 }, { scale: 1.1, duration: 6, ease: "none" }, 0);
+    tl.fromTo(".s1-rain", { y: 0 }, { y: 496, duration: 6, ease: "none" }, 0);
+    // Leave before the cut to scene 2.
+    tl.to(".s1-tile", { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, 5.7);
+    window.__timelines["s1"] = tl;
+  </script>
+</template>

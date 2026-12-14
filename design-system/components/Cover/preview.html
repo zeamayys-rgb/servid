@@ -1,0 +1,37 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Servid</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<style>
+html,body{margin:0;height:100%}
+body{background:var(--page);color:var(--ink);font-family:var(--font-mono);overflow:hidden}
+.cover{position:relative;width:960px;height:288px;overflow:hidden}
+.cover svg{position:absolute;left:0;top:0;display:block}
+.dot{fill:var(--line-2)}
+.drop{fill:var(--ink)}
+.you{fill:var(--blue);stroke:var(--ink);stroke-width:var(--border-ink)}
+.claude{fill:var(--mint);stroke:var(--ink);stroke-width:var(--border-ink)}
+.sign{fill:var(--amber);stroke:var(--ink);stroke-width:var(--border-ink)}
+.blk{rx:var(--radius-lg)}
+.words{position:absolute;left:var(--space-6);bottom:var(--space-7);max-width:440px}
+.name{margin:0;font-size:112px;line-height:.9;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.tagline{margin:var(--space-2) 0 0 4px;font-size:13px;line-height:20px;color:var(--muted)}
+</style></head>
+<body>
+<div class="cover">
+<svg viewBox="0 0 960 288" width="960" height="288" aria-hidden="true">
+<!--
+  blocks      blue 260×150 (you, the next action; the largest) · mint 220×120 (Claude, done) · amber diamond 112 across (approval by a person) · ink pill 120×40 and the ink drop under every block (shadow-pop scaled ×4: 6px right, 10px down) — about 30% of 960×288
+  arrangement a staggered stack right of x=480, each block stepping down and right like clips on a timeline, every block with its hard ink drop
+  pattern     precise, technical, mono → a dot grid: 55 dots in line-2 at a 40px pitch (2 × space-6) behind the blocks, because the app is one monospace face on a grid
+  scales      radius-lg on blocks, half the short side on the pill; border-ink outlines; space-6 and space-7 insets
+-->
+<g class="dot"><circle cx="520" cy="44" r="2"/><circle cx="560" cy="44" r="2"/><circle cx="600" cy="44" r="2"/><circle cx="640" cy="44" r="2"/><circle cx="680" cy="44" r="2"/><circle cx="720" cy="44" r="2"/><circle cx="760" cy="44" r="2"/><circle cx="800" cy="44" r="2"/><circle cx="840" cy="44" r="2"/><circle cx="880" cy="44" r="2"/><circle cx="920" cy="44" r="2"/><circle cx="520" cy="94" r="2"/><circle cx="560" cy="94" r="2"/><circle cx="600" cy="94" r="2"/><circle cx="640" cy="94" r="2"/><circle cx="680" cy="94" r="2"/><circle cx="720" cy="94" r="2"/><circle cx="760" cy="94" r="2"/><circle cx="800" cy="94" r="2"/><circle cx="840" cy="94" r="2"/><circle cx="880" cy="94" r="2"/><circle cx="920" cy="94" r="2"/><circle cx="520" cy="144" r="2"/><circle cx="560" cy="144" r="2"/><circle cx="600" cy="144" r="2"/><circle cx="640" cy="144" r="2"/><circle cx="680" cy="144" r="2"/><circle cx="720" cy="144" r="2"/><circle cx="760" cy="144" r="2"/><circle cx="800" cy="144" r="2"/><circle cx="840" cy="144" r="2"/><circle cx="880" cy="144" r="2"/><circle cx="920" cy="144" r="2"/><circle cx="520" cy="194" r="2"/><circle cx="560" cy="194" r="2"/><circle cx="600" cy="194" r="2"/><circle cx="640" cy="194" r="2"/><circle cx="680" cy="194" r="2"/><circle cx="720" cy="194" r="2"/><circle cx="760" cy="194" r="2"/><circle cx="800" cy="194" r="2"/><circle cx="840" cy="194" r="2"/><circle cx="880" cy="194" r="2"/><circle cx="920" cy="194" r="2"/><circle cx="520" cy="244" r="2"/><circle cx="560" cy="244" r="2"/><circle cx="600" cy="244" r="2"/><circle cx="640" cy="244" r="2"/><circle cx="680" cy="244" r="2"/><circle cx="720" cy="244" r="2"/><circle cx="760" cy="244" r="2"/><circle cx="800" cy="244" r="2"/><circle cx="840" cy="244" r="2"/><circle cx="880" cy="244" r="2"/><circle cx="920" cy="244" r="2"/></g>
+<rect class="drop blk" x="526" y="38" width="260" height="150"/><rect class="you blk" x="520" y="28" width="260" height="150"/>
+<rect class="drop" x="814" y="62" width="120" height="40" rx="20"/>
+<rect class="drop blk" x="722" y="150" width="220" height="120"/><rect class="claude blk" x="716" y="140" width="220" height="120"/>
+<polygon class="drop" points="510,224 566,168 622,224 566,280"/><polygon class="sign" points="504,214 560,158 616,214 560,270"/>
+</svg>
+<div class="words"><p class="name">Servid</p><p class="tagline">Paper, ink and three colours that each mean one thing.</p></div>
+</div>
+</body></html>

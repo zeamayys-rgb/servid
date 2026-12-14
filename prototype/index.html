@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Servid prototype</title>
+<meta name="claude:search" content="A clickable front-end prototype of Servid, the SERVIR video generator. A requester connects Claude Code, gives a Google Drive folder, answers a few choice questions, approves a brief, an outline and a storyline, watches the build, and reviews the video in a timeline editor with chat, comments and a history. One task per screen with a progress line of steps on top. Light paper look with monospace text. Sample data only, nothing is saved. Also called a UI mockup or app walkthrough.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Roboto:wght@500;700&family=Roboto+Condensed:wght@700&display=swap">
+<style>
+:root{
+/* Plan: light only, by choice. Paper-and-ink app: neutral paper ground, one monospace face, ink outlines with a small hard drop shadow on things you can press, pastel fills for state: blue is your next action, mint is done, amber is where you approve. Guided steps show one task per screen in a narrow column; the review editor fills the screen with chat, preview and timeline. Video frames keep the SERVIR brand. */
+color-scheme:light;--page:#f6f3ee;--sheet:#faf8f4;--card:#fefdfb;--sunken:#eeeae3;--ink:#1d1b18;--body:#34302b;--muted:#6b665e;--line:#e0dacf;--line-2:#c9c1b3;--edge:#3a362f;--drop:#1d1b18;--blue:#cfe2f1;--blue-soft:#e3eef6;--brand:#2380b0;--mint:#d9ebd3;--ok:#3f6a2a;--amber:#ffcf85;--amber-soft:#fbe6c2;--amber-ink:#5c3d00;--lilac:#e6def3;
+--font:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--pop:1.5px 2.5px 0 var(--drop);--lift:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 rgba(60,50,35,.06),0 10px 22px -16px rgba(60,50,35,.35)}
+*{box-sizing:border-box}
+html{font-size:14px}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--page);color:var(--body);font:13px/1.6 var(--font)}
+h1,h2,h3,p{margin:0}h1,h2,h3{color:var(--ink);text-wrap:balance}
+code{font:600 .95em var(--font);background:var(--sunken);color:var(--ink);padding:.1em .45em;border-radius:5px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:36px;border:1px solid var(--edge);background:var(--card);color:var(--ink);font-weight:600;padding:6px 14px;border-radius:8px;box-shadow:0 1.5px 0 var(--edge);cursor:pointer;text-decoration:none}
+.btn.sm{min-height:28px;padding:3px 10px;font-size:.86rem}
+.btn.pri{background:var(--blue);border:1.5px solid var(--ink);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--pop)}
+.btn.approve{background:var(--amber);border:1.5px solid var(--ink);font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),var(--pop)}
+.btn.approve::before{content:"";width:9px;height:9px;background:var(--ink);transform:rotate(45deg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{border:0;background:none;padding:0;color:var(--ink);font-weight:600;text-decoration:underline;cursor:pointer}
+.fine{font-size:.86rem;color:var(--muted)}
+.tag{display:inline-block;font-style:normal;font-size:11px;font-weight:600;line-height:1.5;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--card);color:var(--ink);border:1px solid var(--edge);box-shadow:0 1.5px 0 var(--edge)}
+.tag.ok{background:var(--mint)}.tag.def{background:var(--blue-soft)}.tag.flag{background:var(--amber-soft);color:var(--amber-ink)}
+input[type=text],select,textarea{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;background:var(--card)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:9px 20px;border-bottom:1px solid var(--line)}
+.top .name{font-size:1.25rem;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.top .proj b{color:var(--ink)}
+.top .sp{flex:1}
+.track{border-bottom:1px solid var(--line);padding:10px 20px 14px;overflow-x:auto}
+.track ol{list-style:none;margin:0;padding:0;display:flex;gap:12px}
+.track li{display:grid;gap:6px;min-width:max-content}
+.ph{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.ph i{font-style:normal;color:var(--muted);margin-right:6px}
+.clips{display:flex;gap:4px}
+.clips a{position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:space-between;gap:7px;height:30px;padding:0 9px;background:var(--card);border:1px solid var(--line-2);border-radius:7px;color:var(--body);font-size:.8rem;font-weight:500;text-decoration:none;white-space:nowrap}
+.clips a.done{background:var(--mint);border-color:var(--edge);color:var(--ink)}
+.clips a.cur{background:var(--blue);border:1.5px solid var(--ink);color:var(--ink);font-weight:700;box-shadow:var(--pop)}
+.clips em{flex:none;width:9px;height:9px;background:var(--amber);border:1.5px solid var(--ink);transform:rotate(45deg)}
+</style>
+<header class="top">
+<b class="name">Servid</b><span class="fine">SERVIR Video Generator</span>
+<span class="proj" id="proj" hidden>Video: <b id="pname">Accra flood triage walkthrough</b></span>
+<span class="sp"></span>
+<span class="tag flag" id="ccpill">Claude Code: not connected</span>
+<button class="btn sm" type="button" id="toroute">Full route</button>
+<button class="lnk" type="button" id="tocc">Continue in Claude Code</button>
+<button class="btn sm" type="button" id="ask" hidden>Ask Claude</button>
+<span class="tag">Prototype</span>
+</header>
+<nav class="track" id="track" aria-label="Steps of this video" hidden>
+<ol>
+<li style="flex:5"><span class="ph"><i>1</i>Brief</span><div class="clips"><a href="#link">Folder</a><a href="#check">Check</a><a href="#gaps">Gaps</a><a href="#look">Look</a><a href="#brief">Brief<em><span class="sr">, you approve</span></em></a></div></li>
+<li style="flex:5"><span class="ph"><i>2</i>Write</span><div class="clips"><a href="#idea">Idea</a><a href="#mood">Mood</a><a href="#outline">Outline<em><span class="sr">, you approve</span></em></a><a href="#voice">Voice</a><a href="#storyline">Storyline<em><span class="sr">, you approve</span></em></a></div></li>
+<li style="flex:2"><span class="ph"><i>3</i>Make</span><div class="clips"><a href="#build">Build</a><a href="#checks">Checks</a></div></li>
+<li style="flex:2"><span class="ph"><i>4</i>Review</span><div class="clips"><a href="#editor">Editor<em><span class="sr">, you approve</span></em></a><a href="#delivered">Done</a></div></li>
+</ol>
+</nav>
+
+<style>
+.work{flex:1;min-height:0;position:relative;overflow:auto;padding:30px 20px 48px}
+.view{max-width:780px;margin:0 auto;display:grid;gap:18px;scroll-margin-top:30px}
+.eyebrow{font-size:.8rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink)}
+.view h1{font-size:1.7rem;line-height:1.15;font-weight:800;letter-spacing:-.03em;margin-top:6px}
+.lead{margin-top:8px;max-width:64ch;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0;box-shadow:var(--lift)}
+.card h2,legend{font-size:1.1rem;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-bottom:8px}
+.h2b{margin-top:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card .act{margin-top:14px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:9px 0;border-top:1px solid var(--line)}
+.rows li>b{min-width:130px;color:var(--ink)}
+.rows li>span{flex:1;min-width:150px;color:var(--muted)}
+.found li>span{flex:none;min-width:200px}.found li>b,.found li>select{flex:1;min-width:160px;width:auto}
+.todo{margin:10px 0 0;padding-left:22px;display:grid;gap:8px}
+.wait{list-style:none;margin:14px 0 0;padding:0}
+.wait li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.wait b{color:var(--ink)}.wait span{grid-column:1;grid-row:2;font-size:.86rem;color:var(--muted)}.wait em{grid-column:2;grid-row:1/span 2}
+.form{display:grid;gap:6px}.form label{font-weight:700;color:var(--ink);margin-top:8px}
+.waitbox{background:var(--amber-soft);border-color:var(--line-2)}
+</style>
+<main class="work" id="work">
+
+<section class="view" id="connect">
+<div><p class="eyebrow">Setup</p><h1>Connect Servid to Claude Code</h1><p class="lead">Servid runs on your computer and works through your own Claude Code. You never type a password or a key in this app. This prototype uses sample data and saves nothing.</p></div>
+<div class="card" id="cc-off"><h2>Claude Code is not connected yet</h2><p class="fine">Do these three things once.</p>
+<ol class="todo"><li><b>Install Claude Code</b> and sign in with your Claude plan.</li><li><b>Add the Servid plugin</b> to Claude Code.</li><li><b>Type <code>/servid</code></b> in Claude Code. It opens this app, already connected.</li></ol>
+<div class="act"><button class="btn pri" type="button" id="cc-check">Check again</button></div></div>
+<div class="card" id="cc-on" hidden><h2>Connections</h2>
+<ul class="rows">
+<li><b>Claude Code</b><span>Does the writing and the building, signed in as you</span><em class="tag ok">Connected</em></li>
+<li><b>Google Drive</b><span>Reads your video folder and saves each version there</span><button class="btn sm" type="button" id="drive-btn">Connect</button><em class="tag ok" id="drive-tag" hidden>Connected</em></li>
+<li><b>ElevenLabs</b><span>Only for an AI voice. Servid asks when you choose the voice.</span><em class="tag" id="el-tag">Later</em></li>
+</ul>
+<div class="act"><button class="btn pri" type="button" id="cc-go" data-go="home" disabled>Continue</button></div></div>
+</section>
+
+<style>
+.headrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.vids{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.vids li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.vids h2{margin-bottom:2px}
+</style>
+<section class="view" id="home" hidden>
+<div class="headrow"><div><p class="eyebrow">Home</p><h1>Your videos</h1></div><button class="btn pri" type="button" data-go="link" data-name="New video">New video</button></div>
+<ul class="vids">
+<li class="card"><div><h2>Accra flood triage walkthrough</h2><p class="fine">Phase 4 · Review · version 1 is ready to watch</p></div><button class="btn" type="button" data-go="editor" data-name="Accra flood triage walkthrough">Continue</button></li>
+<li class="card"><div><h2>Accra flood triage, 1-minute cut</h2><p class="fine">Phase 2 · Write · the outline waits for your approval</p></div><button class="btn" type="button" data-go="outline" data-name="Accra flood triage, 1-minute cut">Continue</button></li>
+</ul>
+<p class="fine">Servid saves your work after each step. You can close the app and continue later.</p>
+</section>
+
+<section class="view" id="link" hidden>
+<div><p class="eyebrow">Phase 1 · Brief</p><h1>Name the video and give the folder</h1><p class="lead">Servid copies your Google Drive folder to this computer and works on the copy. Drive stays the shared home. You upload the final video there at the end.</p></div>
+<div class="card form">
+<label for="f-name">Video name</label><input type="text" id="f-name" placeholder="For example: Accra flood triage walkthrough" autocomplete="off">
+<label for="f-link">Google Drive folder link</label><input type="text" id="f-link" placeholder="Paste the link to your folder" autocomplete="off">
+<p class="fine" id="link-hint" hidden>Paste a folder link first, or use the sample.</p>
+<div class="act"><button class="btn pri" type="button" id="copy-btn">Copy the folder to this computer</button><button class="btn" type="button" id="use-sample">Use the sample</button><a class="lnk" href="https://claude.ai/artifact/KNqu3tFHE8P87mGN9k8xmS">How to set up the folder</a></div>
+<ol class="wait" id="copy-list" hidden>
+<li><b>Read the Drive folder</b><span>about 5 seconds</span><em class="tag">Waiting</em></li>
+<li><b>Make the local project folder</b><span>about 2 seconds</span><em class="tag">Waiting</em></li>
+<li><b>Copy 9 files</b><span>about 20 seconds</span><em class="tag">Waiting</em></li>
+<li><b>Install what the project needs</b><span>about 1 minute, the first time only</span><em class="tag">Waiting</em></li>
+</ol>
+<div id="copy-done" hidden><p>Local project folder: <code>~/Servid/accra-flood-triage</code></p><div class="act"><button class="btn pri" type="button" data-go="check">Check the folder</button></div></div>
+</div>
+<div class="act"><button class="btn" type="button" data-go="home">Back to your videos</button></div>
+</section>
+
+<section class="view" id="check" hidden>
+<div><p class="eyebrow">Phase 1 · Brief</p><h1>Check the folder</h1><p class="lead">Servid needs two things to start. The other things are optional. Claude asks you about the ones that are missing.</p></div>
+<div class="card"><h2>Needed</h2>
+<ul class="rows">
+<li><b>The idea</b><span>Concept note in <code>01_Documents</code></span><em class="tag ok">Found</em></li>
+<li><b>Platform screens</b><span id="scr-t">1 of 3 screenshots in 02_Assets/screenshots</span><em class="tag flag" id="scr-g">Add 2 more</em></li>
+</ul>
+<h2 class="h2b">Optional</h2>
+<ul class="rows">
+<li><b>Logos</b><span>3 files</span><em class="tag ok">Found</em></li>
+<li><b>Funder rules</b><span>Not in the folder</span><em class="tag def">Claude asks you</em></li>
+<li><b>Reference video</b><span>Not in the folder</span><em class="tag def">You choose a look</em></li>
+<li><b>Brand guideline</b><span>Not in the folder</span><em class="tag def">SERVIR Design System</em></li>
+</ul></div>
+<div class="card waitbox" id="check-wait"><h2>The check waits for the platform screens</h2><p>Add 2 or more screenshots to <code>02_Assets/screenshots</code> in your Drive folder. Then check again.</p>
+<div class="act"><button class="btn pri" type="button" id="recheck">Check again</button></div>
+<ol class="wait" id="pull-list" hidden><li><b>Get the new files from Drive</b><span>about 5 seconds</span><em class="tag">Waiting</em></li><li><b>Read the folder again</b><span>about 5 seconds</span><em class="tag">Waiting</em></li></ol></div>
+<div class="card" id="check-ok" hidden><h2>Everything needed is here</h2><p>Two optional things are missing. Claude asks you about them in the next step.</p></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" id="check-go" data-go="gaps" disabled>Continue</button></div>
+</section>
+
+<style>
+.choices{display:grid;gap:8px;margin-top:12px}
+.choice{text-align:left;border:1px solid var(--edge);background:var(--card);border-radius:8px;padding:9px 14px;font-weight:600;color:var(--ink);box-shadow:0 1.5px 0 var(--edge);cursor:pointer}
+.choice[aria-pressed="true"]{background:var(--blue);border:1.5px solid var(--ink);box-shadow:var(--pop)}
+</style>
+<section class="view" id="gaps" hidden>
+<div><p class="eyebrow">Phase 1 · Brief</p><h1>Fill the gaps</h1><p class="lead">First confirm what Claude found in your documents. Then answer only what is missing.</p></div>
+<div class="card" id="found"><h2>Claude found these in your concept note</h2>
+<ul class="rows found">
+<li><span>The video is for</span><b>A funding proposal</b><button class="lnk" type="button" data-chg="A funding proposal|A demo for partners|Training for users|Public awareness">Change</button></li>
+<li><span>Who watches</span><b>Funders and city officials</b><button class="lnk" type="button" data-chg="Funders and city officials|Funders|Government officials|Technical partners|Communities">Change</button></li>
+<li><span>What they should do after</span><b>Support the pilot</b><button class="lnk" type="button" data-chg="Support the pilot|Approve the funding|Start to use the tool|Share the video">Change</button></li>
+</ul>
+<div class="act"><button class="btn pri" type="button" id="found-ok">These are right</button></div></div>
+<div class="card" id="qcard" hidden></div>
+<div class="card" id="qdone" hidden><h2>All answered</h2><p>Claude has what it needs to write the brief.</p><div class="act"><button class="btn" type="button" id="q-again">Change my answers</button><button class="btn pri" type="button" data-go="look">Continue</button></div></div>
+<div class="act"><button class="lnk" type="button" data-back>Back to the folder check</button></div>
+</section>
+
+<style>
+.frame{display:block;position:relative;aspect-ratio:16/9;border-radius:8px;overflow:hidden;container-type:inline-size;background:#0b1c28;color:#fff}
+.frame>*{position:absolute;display:block}
+.hl{left:5%;top:8%;font:700 6.4cqw/1 "Roboto Condensed",Arial,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+.hl b{color:#7db8e8}
+.scr{left:5%;right:5%;top:27%;bottom:21%;background:#fff;border-radius:1.4cqw;padding:2cqw;display:grid;grid-template-columns:1.7fr 1fr;gap:2cqw}
+.scr i{display:block;border-radius:.8cqw}
+.map{background:radial-gradient(circle at 28% 42%,#e1503f 0 9%,transparent 10%),radial-gradient(circle at 60% 62%,#ffab40 0 13%,transparent 14%),radial-gradient(circle at 80% 28%,#ffab40 0 7%,transparent 8%),linear-gradient(115deg,transparent 46%,#4a9ada 46% 50%,transparent 50%),#dfe9ef}
+.ls{background:linear-gradient(#e1503f,#e1503f) 0 0/100% 14% no-repeat,repeating-linear-gradient(#cfd8de 0 14%,transparent 14% 28%)}
+.cap{left:0;right:0;bottom:0;padding:6cqw 5% 3cqw;font:500 3.3cqw/1.3 Roboto,Arial,sans-serif;background:linear-gradient(transparent,rgba(11,28,40,.94) 55%)}
+.frame.b{background:#eaf1ea;color:#1c1c1a}
+.frame.b .hl{font:700 5.4cqw/1.05 Roboto,Arial,sans-serif;text-transform:none;letter-spacing:-.02em}
+.frame.b .hl b{color:#4d6b12}
+.frame.b .cap{background:#fff;padding:2.4cqw 5%;border-top:1px solid #d5ddd5}
+.tiles{left:5%;right:5%;top:10%;bottom:32%;display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.tiles i{display:block;border-radius:1.2cqw;background:linear-gradient(160deg,#6d8ea3,#22384a)}
+.tiles i:nth-child(2){background:linear-gradient(160deg,#a08f6a,#3b3226)}.tiles i:nth-child(3){background:linear-gradient(160deg,#7f9f79,#27382a)}
+.frame.q{background:#1b6a94}
+.big{left:5%;top:17%;font:700 19cqw/1 "Roboto Condensed",Arial,sans-serif}
+.frame.q .cap{background:none;padding:0 5% 8%;font-size:4.2cqw}
+.lookgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.opt.own{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:6px 28px;min-height:96px;padding:12px 18px}
+.opt.own>span:first-child{display:grid;gap:2px;min-width:240px}
+.opt.own .ln{flex:1;min-width:240px}
+@media (max-width:700px){.lookgrid{grid-template-columns:1fr}}
+.opt{display:grid;gap:8px;align-content:start;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.opt>span,.opt>strong{display:block}
+.opt strong{font-size:1.1rem;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.opt .on{font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.opt[aria-pressed="true"]{border:1.5px solid var(--ink);box-shadow:var(--pop)}
+.opt[aria-pressed="true"] .on{color:var(--ink)}
+.opt[aria-pressed="true"] .on::after{content:" · selected"}
+.sw{display:flex!important;gap:5px}.sw i{width:22px;height:22px;border-radius:6px;border:1px solid var(--line-2)}
+.ln{font-size:.9rem}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px 14px;margin:0}
+.kv dt{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:3px}.kv dd{margin:0;color:var(--ink)}
+.appr{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.appr>b{color:var(--ink)}
+.tg{flex:none;position:relative;width:46px;height:26px;padding:0;border:1.5px solid var(--ink);border-radius:999px;background:var(--sunken);box-shadow:var(--pop);cursor:pointer}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:19px;height:19px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);transition:left .12s}
+.tg[aria-checked="true"]{background:var(--amber)}
+.tg[aria-checked="true"]::after{left:22px}
+dialog{width:min(620px,94vw);padding:0;border:1.5px solid var(--ink);border-radius:14px;background:var(--card);color:var(--body);box-shadow:4px 6px 0 var(--drop)}
+dialog::backdrop{background:rgba(29,27,24,.35)}
+#route{width:min(1180px,96vw)}
+#ccm .rows li>b{min-width:190px}#c-lead{color:var(--ink);font-weight:600}
+.top .proj{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top>.tag,.top>.btn,.top>.lnk,.top>.name,.top>.fine{flex:none;white-space:nowrap}
+@media (min-width:1100px){.top{flex-wrap:nowrap}}
+#route .mbody{overflow-x:auto}
+.flow svg{display:block;width:100%;min-width:900px;height:auto;color:var(--ink)}
+.flow .box{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+.flow .gate{fill:var(--amber);stroke:currentColor;stroke-width:1.5}
+.flow .ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.flow .back{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.6}
+.flow .t1{font-size:18px;font-weight:700}.flow .t2{font-size:10px}
+.flow .t3{font-size:10.5px;font-weight:700;letter-spacing:.08em;opacity:.72}.flow .t4{font-size:11.5px}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.mhead h2{font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.mbody{display:grid;gap:6px;padding:10px 18px 16px;overflow:auto;max-height:62vh}
+.mbody label{font-size:.74rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.mbody input:disabled{background:var(--sunken);color:var(--muted)}
+.mfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line)}
+.warn{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;background:var(--amber-soft);border:1px solid var(--line-2);border-radius:10px;color:var(--amber-ink)}
+</style>
+<section class="view" id="look" hidden>
+<div><p class="eyebrow">Phase 1 · Brief</p><h1>Choose the look</h1><p class="lead">Your folder has no reference video. Pick one of three styles as the reference, or use a video of your own.</p></div>
+<div class="lookgrid" id="lookopts">
+<button class="opt card" type="button" data-look="story" aria-pressed="true"><span class="frame a"><span class="tiles"><i></i><i></i><i></i></span><span class="cap">It rains in Accra. For most people, it is a normal wet afternoon.</span></span><span class="on">Style 1</span><strong>Story first</strong><span class="ln">Opens with people and the problem, then shows your tool. Good for funders.</span></button>
+<button class="opt card" type="button" data-look="tour" aria-pressed="false"><span class="frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Style 2</span><strong>Guided tour</strong><span class="ln">Goes through your real screens step by step. Good for demos and training.</span></button>
+<button class="opt card" type="button" data-look="quick" aria-pressed="false"><span class="frame q"><span class="big">53,000</span><span class="cap">people affected by the June 2015 flood</span></span><span class="on">Style 3</span><strong>Quick highlights</strong><span class="ln">Fast cuts and big numbers in about one minute. Good for openers.</span></button>
+<button class="opt card own" type="button" data-look="ref" aria-pressed="false"><span><span class="on">Your own</span><strong>Use my own reference video</strong></span><span class="ln">Put an MP4 in <code>03_Video-References</code>. A reference sets the style. Claude never copies it.</span></button>
+</div>
+<p class="fine" id="ref-note" hidden>Add the MP4 to your Drive folder. Then go back to Check and check again.</p>
+<p class="fine">Design: the SERVIR Design System, because your folder has no brand guideline.</p>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="brief">Continue</button></div>
+</section>
+
+<section class="view" id="brief" hidden>
+<div><p class="eyebrow">Phase 1 · Brief · approval</p><h1>Read the brief and confirm it</h1><p class="lead">This is what Claude understood. Claude writes nothing before you confirm.</p></div>
+<div class="card"><dl class="kv">
+<dt>Idea</dt><dd>AI flood triage turns each FEWS Accra flood forecast into a list of priorities for city officials.</dd>
+<dt>For</dt><dd>A funding proposal</dd>
+<dt>Audience</dt><dd>Funders and city officials. After the video, they support the pilot.</dd>
+<dt>Video type</dt><dd id="bf-type">Platform walkthrough · Story first</dd>
+<dt>Length</dt><dd>2 to 3 minutes</dd>
+<dt>Language</dt><dd>English, with captions</dd>
+<dt>Design</dt><dd>SERVIR Design System</dd>
+<dt>Funder rules</dt><dd>None given</dd>
+<dt>Must show</dt><dd>How the tool turns a forecast into a short brief with sources</dd>
+</dl></div>
+<div class="appr" data-a="brief" data-next="idea" data-label="Approve the brief" data-edit="#brief .kv" data-title="Edit the brief"><button class="btn approve" type="button">Confirm brief</button></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+</section>
+
+<style>
+.box h3{font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.bx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.bx textarea{flex-basis:100%}
+</style>
+<section class="view" id="idea" hidden>
+<div><p class="eyebrow">Phase 2 · Write</p><h1>Is this the idea?</h1><p class="lead">Four boxes give the video one line from the problem to the solution. Confirm each box, or tell Claude what to change.</p></div>
+<div class="cols">
+<div class="card box"><h3>Problem</h3><p>Floods in Accra can develop within hours. The June 2015 flood affected 53,000 people. Officials have a short window to read the forecast and to act.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
+<div class="card box"><h3>How might we</h3><p>How might we turn each flood forecast into a clear list of priorities for city officials, within minutes to hours?</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
+<div class="card box"><h3>Solution</h3><p>AI flood triage joins the FEWS Accra forecast with exposure and vulnerability maps. It drafts a brief with a source for each claim. An official checks and approves each brief.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
+<div class="card box"><h3>Impact</h3><p>A 24-month pilot with Korle Klottey Municipal Assembly reaches about 20,000 people. The target is a briefing time at least 25% shorter.</p><div class="bx"><button class="btn sm" type="button" data-ok>Looks right</button><button class="btn sm" type="button" data-chg2>Change</button></div></div>
+</div>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="mood">Continue</button></div>
+</section>
+
+<section class="view" id="mood" hidden>
+<div><p class="eyebrow">Phase 2 · Write</p><h1>Pick a mood</h1><p class="lead">Two directions for the same story. Both follow the SERVIR Design System.</p></div>
+<div class="cols">
+<button class="opt card" type="button" data-dir="a" aria-pressed="true"><span class="frame a"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Direction A</span><strong>Space to village</strong><span class="sw"><i style="background:#0b1c28"></i><i style="background:#2380b0"></i><i style="background:#4a9ada"></i><i style="background:#91af3d"></i><i style="background:#ffab40"></i></span><span class="ln">Bold capitals. Slow zooms from the satellite view down to the street. Calm music.</span></button>
+<button class="opt card" type="button" data-dir="b" aria-pressed="false"><span class="frame b"><span class="hl">Where to check <b>first</b></span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap">The brief lists the places to check first.</span></span><span class="on">Direction B</span><strong>Field notes</strong><span class="sw"><i style="background:#eaf1ea"></i><i style="background:#ffffff"></i><i style="background:#91af3d"></i><i style="background:#2380b0"></i><i style="background:#212121"></i></span><span class="ln">Sentence case. Simple cuts and soft slides. Light guitar.</span></button>
+<button class="opt card" type="button" data-dir="mix" aria-pressed="false"><span class="on">Your own</span><strong>Mix the two</strong><span class="ln">Tell Claude what to take from each direction.</span></button>
+</div>
+<div class="card" id="mix-box" hidden><label for="mix-text"><b>What should Claude mix?</b></label><textarea id="mix-text" rows="2" placeholder="For example: the dark look of A with the simple cuts of B" style="margin-top:8px"></textarea></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="outline">Continue</button></div>
+</section>
+
+<style>
+.bar{display:flex;gap:3px;height:10px;margin-bottom:6px}
+.bar i{background:var(--edge);border-radius:3px}.bar i:nth-child(odd){opacity:.35}
+.parts{list-style:none;margin:0;padding:0}
+.parts>li{padding:12px 0 2px;border-top:1px solid var(--line)}
+.parts>li:first-child{border-top:0}
+.parts>li>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;color:var(--ink)}
+.parts>li>div span{color:var(--muted);font-weight:600}
+.parts ul{margin:6px 0 8px;padding-left:20px}
+fieldset{margin:0}
+.voice{display:grid;gap:10px}
+.voice label{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:start;cursor:pointer}
+.voice label b{color:var(--ink)}.voice label span{grid-column:2;font-size:.9rem;color:var(--muted)}
+.voice input{margin-top:5px}
+#ai-box{margin-left:24px}
+</style>
+<section class="view" id="outline" hidden>
+<div><p class="eyebrow">Phase 2 · Write · approval</p><h1>Approve the outline</h1><p class="lead">Three parts. One line for each sub-part says what the viewer learns. The planned length is 3:00.</p></div>
+<div class="card">
+<div class="bar" aria-hidden="true"><i style="flex:35"></i><i style="flex:105"></i><i style="flex:40"></i></div>
+<ol class="parts">
+<li><div><b>Part 1 · Hook and problem</b><span>0:00 to 0:35</span></div><ul><li>A normal wet afternoon in Accra, seen through a trader, a driver and a school.</li><li>A flood can build within hours, and officials have little time to act.</li></ul></li>
+<li><div><b>Part 2 · How we build the solution</b><span>0:35 to 2:20</span></div><ul><li>The tool joins the forecast that exists with maps of who is exposed.</li><li>It writes a short brief with a source on each line.</li><li>An official reads, checks and approves the brief.</li></ul></li>
+<li><div><b>Part 3 · Impact and close</b><span>2:20 to 3:00</span></div><ul><li>The pilot, its reach and its target.</li><li>The trader, the driver and the school again, now with an early brief.</li></ul></li>
+</ol></div>
+<div class="card box"><h3>Want a change?</h3><p>Tell Claude before you approve. The storyline follows this outline.</p><div class="bx"><button class="btn sm" type="button" data-chg2>Ask for a change</button></div></div>
+<div class="appr" data-a="outline" data-next="voice" data-label="Approve the outline"><button class="btn approve" type="button">Approve outline</button></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+</section>
+
+<section class="view" id="voice" hidden>
+<div><p class="eyebrow">Phase 2 · Write</p><h1>Choose the voice</h1><p class="lead">The voice reads the narration. The video says so if the voice is synthetic.</p></div>
+<fieldset class="card voice"><legend>Who speaks?</legend>
+<label><input type="radio" name="voice" id="voice-own" value="own"><b>Your own voice</b><span>You record the narration. Claude cuts it to the scenes.</span></label>
+<label><input type="radio" name="voice" id="voice-ai" value="ai" checked><b>AI voice</b><span>An ElevenLabs voice from your own account.</span></label>
+<div id="ai-box">
+<button class="btn" type="button" id="el-btn">Connect your ElevenLabs account</button>
+<ul class="rows" id="voices" hidden>
+<li><label><input type="radio" name="vsel" id="v1" checked> <b>Voice 1</b></label><span>Calm and low</span><button class="btn sm" type="button" data-play>Play sample</button></li>
+<li><label><input type="radio" name="vsel" id="v2"> <b>Voice 2</b></label><span>Warm and clear</span><button class="btn sm" type="button" data-play>Play sample</button></li>
+<li><label><input type="radio" name="vsel" id="v3"> <b>Voice 3</b></label><span>Bright and quick</span><button class="btn sm" type="button" data-play>Play sample</button></li>
+</ul></div>
+</fieldset>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="storyline">Continue</button></div>
+</section>
+
+<style>
+.scroll{overflow-x:auto;padding:4px 18px 8px}
+table{border-collapse:collapse;width:100%;min-width:700px;font-size:.86rem}
+th{text-align:left;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 12px 9px 0;border-bottom:2px solid var(--line-2)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{white-space:nowrap;color:var(--ink);font-weight:600}
+td i{display:block;margin-top:6px;color:var(--muted)}
+tr.part td{background:var(--sunken);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);padding:7px 10px}
+tbody tr:last-child td{border-bottom:0}
+</style>
+<section class="view" id="storyline" hidden>
+<div><p class="eyebrow">Phase 2 · Write · approval</p><h1>Approve the storyline</h1><p class="lead">Each row says what the voice says and what happens on screen and in sound. Flag a row to ask for a change. The people in the hook are examples.</p></div>
+<div class="card scroll">
+<table>
+<thead><tr><th style="width:13%">Time</th><th style="width:42%">Narration and intonation</th><th style="width:24%">Screen and motion</th><th>Sound</th></tr></thead>
+<tbody>
+<tr class="part"><td colspan="4">Part 1 · Hook and problem</td></tr>
+<tr><td>1.1<br>0:00 to 0:18</td><td>It rains in Accra. For most people, it is a normal wet afternoon. A trader keeps her stall open. A driver waits in traffic. A school ends the day as usual.<i>Calm and warm. Slow pace.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Three photos side by side: the market, the road, the school. Slow push-in.</td><td>Rain. Street sounds. No music.</td></tr>
+<tr><td>1.2<br>0:18 to 0:35</td><td>In Accra, a flood can build within hours. In June 2015, a flood affected 53,000 people. City officials have little time to act.<i>Lower and serious.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>The forecast map. The number 53,000 counts up.</td><td>The rain gets louder. A low tone starts.</td></tr>
+<tr class="part"><td colspan="4">Part 2 · How we build the solution</td></tr>
+<tr><td>2.1<br>0:35 to 1:10</td><td>A flood forecast for Accra already exists. The triage tool joins it with maps that show who is exposed.<i>Clear and confident.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the forecast layer and the exposure layer slide together.</td><td>Light music starts. A soft click on each layer.</td></tr>
+<tr><td>2.2<br>1:10 to 1:50</td><td>The tool writes a short brief. The brief lists the places to check first. Each line shows its source.<i>Even pace.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: zoom into the brief. Each source link lights up.</td><td>A soft tick on each line.</td></tr>
+<tr><td>2.3<br>1:50 to 2:20</td><td>An official reads the brief and approves it. The official decides. The tool does not.<i>Firm. Short pauses.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>Tool screen: the review step. The brief turns green.</td><td>One clear confirm sound.</td></tr>
+<tr class="part"><td colspan="4">Part 3 · Impact and close</td></tr>
+<tr><td>3.1<br>2:20 to 3:00</td><td>The pilot runs for 24 months with Korle Klottey Municipal Assembly. It reaches about 20,000 people. With an early brief, the trader can move her goods in time.<i>Brighter and hopeful.</i><div class="bx"><button class="btn sm" type="button" data-chg2>Flag this row</button></div></td><td>The pilot area on the map, then the three photos again.</td><td>Music lifts. The rain fades. Logo sound.</td></tr>
+</tbody>
+</table>
+</div>
+<div class="appr" data-a="storyline" data-next="build" data-label="Approve the storyline"><button class="btn approve" type="button">Approve storyline</button></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button></div>
+</section>
+
+<style>
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.checks li{display:grid;grid-template-columns:18px 1fr;gap:10px;align-items:start}
+.checks li::before{content:"";width:6px;height:11px;margin:3px 0 0 5px;border:solid var(--ok);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+</style>
+<section class="view" id="build" hidden>
+<div><p class="eyebrow">Phase 3 · Make</p><h1>Claude builds the first cut</h1><p class="lead">The story is locked. You have nothing to do here. You can close the app; the build goes on in Claude Code.</p></div>
+<div class="card"><ol class="wait" id="build-list" style="margin-top:0">
+<li><b>Lock the storyline and the design</b><span>about 10 seconds</span><em class="tag">Waiting</em></li>
+<li><b>Make the voice, the sounds and the music</b><span>about 2 minutes</span><em class="tag">Waiting</em></li>
+<li><b>Build 6 scenes</b><span>about 6 minutes</span><em class="tag">Waiting</em></li>
+<li><b>Run the checks</b><span>about 1 minute</span><em class="tag">Waiting</em></li>
+<li><b>Render the first cut</b><span>about 4 minutes</span><em class="tag">Waiting</em></li>
+</ol></div>
+<p class="fine">In this prototype the build takes a few seconds.</p>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn" type="button" id="build-again">Run it again</button><button class="btn pri" type="button" id="build-go" data-go="checks" disabled>See the check results</button></div>
+</section>
+
+<section class="view" id="checks" hidden>
+<div><p class="eyebrow">Phase 3 · Make</p><h1>The checks passed</h1><p class="lead">Claude checks each cut against the rules before you see it.</p></div>
+<div class="card"><ul class="checks">
+<li>The length is 2:54. Your brief asks for 2 to 3 minutes.</li>
+<li>Colours, fonts and logos follow the SERVIR Design System.</li>
+<li>Text size and contrast pass. Captions are present.</li>
+<li>4 numbers on screen match the concept note.</li>
+<li>The video says that the voice is synthetic.</li>
+<li>The narration is plain English. The longest sentence has 12 words.</li>
+<li>All assets come from your folder.</li>
+</ul></div>
+<div class="act"><button class="btn" type="button" data-back>Back</button><button class="btn pri" type="button" data-go="editor">Open the first cut</button></div>
+</section>
+
+<style>
+body.ed .work{padding:0;overflow:hidden}
+#editor{max-width:none;height:100%;margin:0;gap:0;grid-template-columns:330px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+.side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:var(--sheet)}
+.tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.tab{border:1px solid transparent;background:none;padding:4px 10px;border-radius:7px;font-weight:600;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--card);border-color:var(--edge);box-shadow:0 1.5px 0 var(--edge);color:var(--ink)}
+.pane{flex:1;min-height:0;display:flex;flex-direction:column}
+.msgs{flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:94%;padding:8px 11px;border-radius:11px;font-size:.9rem;color:var(--ink)}
+.m.c{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.u{align-self:flex-end;background:var(--blue-soft);border:1px solid var(--line-2);border-bottom-right-radius:4px}
+.m.gatecard{align-self:stretch;max-width:none;display:grid;gap:8px;background:var(--amber-soft);border:1.5px solid var(--ink);box-shadow:var(--pop)}
+.cform{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+.cform input{flex:1;min-width:0}
+.list{list-style:none;margin:0;padding:4px 12px;overflow:auto;flex:1;min-height:0}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.list b{color:var(--ink)}.list em{grid-column:2;font-style:normal;font-size:.82rem;color:var(--muted)}
+.list .tag,.list .btn{grid-column:2;justify-self:start}
+.pv{display:flex;flex-direction:column;min-width:0;min-height:0}
+.pvbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.pvbar select{width:auto;padding:4px 8px}
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px}
+.stage .frame{flex:none;width:420px;max-width:100%}
+.slp{flex:1;min-height:0;overflow:auto;padding:4px 16px}
+.slp li{grid-template-columns:44px minmax(0,1fr)}
+.slp li.on{background:var(--blue-soft)}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:7px 12px;border-top:1px solid var(--line)}
+.ctl .tnow{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.tlw{grid-column:1/-1;border-top:1px solid var(--line-2);background:var(--sheet);padding:8px 12px 10px;overflow-x:auto}
+#selbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:32px;margin-bottom:6px;font-size:.86rem}
+#lanes{position:relative;display:grid;gap:4px;min-width:720px;cursor:pointer}
+.trk{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;height:24px}
+.tl-l{font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.lane{position:relative;height:100%;background:var(--sunken);border-radius:6px}
+.ruler .lane{background:none}
+.ruler .lane span{position:absolute;top:5px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.clip{position:absolute;top:2px;bottom:2px;min-width:9px;padding:0 5px;border:1px solid var(--edge);border-radius:5px;background:var(--card);font:600 10.5px/1 var(--font);color:var(--ink);text-align:left;white-space:nowrap;overflow:hidden;cursor:pointer}
+.k-voice{background:var(--blue-soft)}.k-music{background:var(--mint)}.k-sfx{background:var(--lilac)}
+.k-cap{background:repeating-linear-gradient(90deg,var(--card) 0 10px,var(--sunken) 10px 20px)}
+.clip.on{border:1.5px solid var(--ink);box-shadow:var(--pop);z-index:2}
+.ov{position:absolute;left:76px;right:0;top:0;bottom:0;pointer-events:none}
+.phd{position:absolute;top:0;bottom:-2px;width:2px;margin-left:-1px;background:var(--ink)}
+.phd::before{content:"";position:absolute;left:-4px;top:0;border:5px solid transparent;border-top-color:var(--ink)}
+.cm{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--blue);border:1.5px solid var(--ink)}
+@media (max-width:979px){html,body{height:auto}body{display:block}.work,body.ed .work{overflow:visible}#editor{display:block;height:auto}.side{border-right:0;border-bottom:1px solid var(--line)}.pane{max-height:340px}.view{scroll-margin-top:12px}}
+</style>
+<section class="view" id="editor" hidden>
+<div class="side">
+<div class="tabs" role="tablist" aria-label="Side panel"><button class="tab" type="button" role="tab" data-tab="chat" aria-selected="true">Chat</button><button class="tab" type="button" role="tab" data-tab="comments" aria-selected="false">Comments</button><button class="tab" type="button" role="tab" data-tab="history" aria-selected="false">History</button></div>
+<div class="pane" data-pane="chat"><div class="msgs" id="msgs" aria-live="polite"></div>
+<form class="cform" id="chatform"><label for="chat-input" class="sr">Tell Claude what to change</label><input type="text" id="chat-input" placeholder="Tell Claude what to change" autocomplete="off"><button class="btn pri sm" type="submit">Send</button></form></div>
+<div class="pane" data-pane="comments" hidden><ul class="list" id="cm-list"></ul>
+<form class="cform" id="cmform" style="flex-wrap:wrap"><span class="fine" id="cm-at" style="flex-basis:100%">At 0:42</span><label for="cm-input" class="sr">Comment</label><input type="text" id="cm-input" placeholder="Write a comment" autocomplete="off"><button class="btn sm" type="submit">Add</button></form></div>
+<div class="pane" data-pane="history" hidden><ul class="list" id="hs-list"></ul></div>
+</div>
+<div class="pv">
+<div class="pvbar"><div class="tabs" role="tablist" aria-label="Preview" style="padding:0;border:0"><button class="tab" type="button" role="tab" data-vtab="video" aria-selected="true">Video</button><button class="tab" type="button" role="tab" data-vtab="story" aria-selected="false">Storyline</button></div>
+<span style="flex:1"></span>
+<label for="ver" class="sr">Version</label><select id="ver"><option>Version 1</option></select>
+<a class="lnk" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a>
+<button class="btn approve sm" type="button" id="final">Approve final video</button></div>
+<div class="stage" data-vpane="video"><span class="frame a live"><span class="hl" id="f-hl">2.1 Forecast</span><span class="scr"><i class="map"></i><i class="ls"></i></span><span class="cap" id="f-cap">The triage tool joins the forecast with maps that show who is exposed.</span></span></div>
+<ul class="list slp" id="sl-list" data-vpane="story" hidden></ul>
+<div class="ctl"><button class="btn sm" type="button" id="play">Play</button><span class="tnow" id="tnow">0:42 / 2:54</span><span style="flex:1"></span><button class="btn sm" type="button" id="tool-c">Comment here</button></div>
+</div>
+<div class="tlw">
+<div id="selbar"><span id="sel-t">Click a clip to select it. Click the timeline to move the playhead.</span><span id="nudge" hidden><button class="btn sm" type="button" data-d="-0.5">0.5 s earlier</button> <button class="btn sm" type="button" data-d="0.5">0.5 s later</button></span><span class="fine" id="fixed" hidden>Scene and caption times follow the voice.</span></div>
+<div id="lanes"></div>
+</div>
+</section>
+
+<section class="view" id="delivered" hidden>
+<div><p class="eyebrow">Phase 4 · Review</p><h1>Your video is ready</h1><p class="lead">You approved the final version. Claude rendered it at full quality and saved these files in your project folder on this computer.</p></div>
+<div class="card"><h2><code>05_Outputs/final</code></h2>
+<ul class="rows">
+<li><b>final-video.mp4</b><span>2:54, full quality</span></li>
+<li><b>captions-en.srt</b><span>English captions</span></li>
+<li><b>ai-disclosure.md</b><span>Says which parts are AI-made: the voice, the sound effects and the music</span></li>
+<li><b>source-project</b><span>The scenes, for later changes</span></li>
+</ul>
+<div class="act"><a class="btn pri" href="https://drive.google.com/drive/folders/sample-folder">Open the folder</a><a class="btn" href="https://drive.google.com/drive/folders/sample-folder">Open the Drive folder</a><button class="btn" type="button" data-go="home">Back to your videos</button></div>
+<p class="fine">Upload the MP4 to <code>05_Outputs</code> in your Drive folder. If Google Drive for desktop is connected on this computer, Servid has copied these files there already.</p></div>
+</section>
+
+</main>
+
+<style>
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(360px,92vw);z-index:9;display:flex;flex-direction:column;background:var(--sheet);border-left:1.5px solid var(--ink);box-shadow:-8px 0 26px -14px rgba(60,50,35,.5)}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dhead b{color:var(--ink);font-weight:800}
+</style>
+<aside class="drawer" id="drawer" aria-label="Ask Claude" hidden>
+<div class="dhead"><b>Ask Claude</b><button class="btn sm" type="button" id="dclose">Close</button></div>
+<div class="msgs" id="dmsgs" aria-live="polite"></div>
+<form class="cform" id="dform"><label for="d-input" class="sr">Question for Claude</label><input type="text" id="d-input" placeholder="Ask about this step" autocomplete="off"><button class="btn pri sm" type="submit">Send</button></form>
+</aside>
+
+<dialog id="modal" aria-labelledby="m-title"><form id="mform">
+<div class="mhead"><h2 id="m-title">Edit the brief</h2><button class="btn sm" type="button" id="m-x">Close</button></div>
+<div class="mbody" id="m-body"></div>
+<div class="mfoot"><button class="btn pri" type="submit">Save</button><button class="btn" type="button" id="m-cancel">Cancel</button><span class="fine" id="m-note"></span></div>
+</form></dialog>
+<dialog id="ccm" aria-labelledby="c-title">
+<div class="mhead"><h2 id="c-title">Continue in Claude Code</h2><button class="btn sm" type="button" id="c-x">Close</button></div>
+<div class="mbody"><p id="c-lead"></p>
+<p class="fine">Servid saves each step in your project folder, in <code>04_Working</code>. Claude Code reads the same files, so you do not start again. Changes that you make there show here when you come back.</p>
+<ul class="rows" id="c-rows"></ul>
+<p class="fine" id="c-cmd">In Claude Code, open the project folder and type <code>/servid continue</code></p></div>
+</dialog>
+<dialog id="route" aria-labelledby="r-title">
+<div class="mhead"><h2 id="r-title">Four phases, like a job with a video editor</h2><button class="btn sm" type="button" id="r-x">Close</button></div>
+<div class="mbody"><p class="fine">You hire an editor. You brief them. They send a script, then a first cut. You send notes until it is right. Servid keeps that order and adds SERVIR rules at each step.</p>
+<div class="flow"><svg viewBox="0 48 1280 256" role="img" aria-label="Flow from idea to video through four phases: Brief, Write, Make and Review. A person approves after Brief, twice in Write and at the end of Review. An automatic check runs after Make. Notes from Review go back to Make or to Write.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="t3" x="216" y="68" text-anchor="middle" fill="currentColor">YOU BRING</text>
+<text class="t3" x="476" y="68" text-anchor="middle" fill="currentColor">CLAUDE WRITES, YOU APPROVE</text>
+<text class="t3" x="736" y="68" text-anchor="middle" fill="currentColor">CLAUDE BUILDS</text>
+<text class="t3" x="996" y="68" text-anchor="middle" fill="currentColor">YOU COMMENT, CLAUDE CHANGES</text>
+<rect class="box" x="12" y="102" width="84" height="44" rx="22"/>
+<text class="t1" x="54" y="131" text-anchor="middle" fill="currentColor" style="font-size:16px">IDEA</text>
+<line class="ln" x1="96" y1="124" x2="126" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="128" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="216" y="120" text-anchor="middle" fill="currentColor">1 · BRIEF</text>
+<text class="t2" x="216" y="144" text-anchor="middle" fill="currentColor">Context, files, rules</text>
+<line class="ln" x1="304" y1="124" x2="322" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="324,124 346,102 368,124 346,146"/>
+<text x="346" y="129" text-anchor="middle" fill="#212121" style="font-size:13px;font-weight:700">1</text>
+<text class="t4" x="346" y="176" text-anchor="middle" fill="currentColor">Brief</text>
+<text class="t4" x="346" y="192" text-anchor="middle" fill="currentColor">confirmed</text>
+<line class="ln" x1="368" y1="124" x2="386" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="388" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="476" y="120" text-anchor="middle" fill="currentColor">2 · WRITE</text>
+<text class="t2" x="476" y="144" text-anchor="middle" fill="currentColor">Idea, mood board, storyline</text>
+<line class="ln" x1="564" y1="124" x2="582" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="584,124 606,102 628,124 606,146"/>
+<text x="606" y="129" text-anchor="middle" fill="#212121" style="font-size:12px;font-weight:700">2·3</text>
+<text class="t4" x="606" y="176" text-anchor="middle" fill="currentColor">Outline, then</text>
+<text class="t4" x="606" y="192" text-anchor="middle" fill="currentColor">storyline approved</text>
+<line class="ln" x1="628" y1="124" x2="646" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="648" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="736" y="120" text-anchor="middle" fill="currentColor">3 · MAKE</text>
+<text class="t2" x="736" y="144" text-anchor="middle" fill="currentColor">Audio, scenes, first cut</text>
+<line class="ln" x1="824" y1="124" x2="844" y2="124" marker-end="url(#ah)"/>
+<circle class="box" cx="866" cy="124" r="20"/>
+<polyline class="ln" points="857,124 863,131 876,117" style="stroke-width:2.5"/>
+<text class="t4" x="866" y="176" text-anchor="middle" fill="currentColor">Automatic</text>
+<text class="t4" x="866" y="192" text-anchor="middle" fill="currentColor">preflight check</text>
+<line class="ln" x1="886" y1="124" x2="906" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="908" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="996" y="120" text-anchor="middle" fill="currentColor">4 · REVIEW</text>
+<text class="t2" x="996" y="144" text-anchor="middle" fill="currentColor">Notes, versions, sign-off</text>
+<line class="ln" x1="1084" y1="124" x2="1102" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="1104,124 1126,102 1148,124 1126,146"/>
+<text x="1126" y="129" text-anchor="middle" fill="#212121" style="font-size:13px;font-weight:700">4</text>
+<text class="t4" x="1126" y="176" text-anchor="middle" fill="currentColor">Final</text>
+<text class="t4" x="1126" y="192" text-anchor="middle" fill="currentColor">sign-off</text>
+<line class="ln" x1="1148" y1="124" x2="1166" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="1168" y="102" width="100" height="44" rx="22"/>
+<text class="t1" x="1218" y="131" text-anchor="middle" fill="currentColor" style="font-size:16px">VIDEO</text>
+<path class="back" d="M966 164V236H736V168" marker-end="url(#ah)"/>
+<text class="t4" x="851" y="229" text-anchor="middle" fill="currentColor">Picture or sound note</text>
+<path class="back" d="M1026 164V288H476V168" marker-end="url(#ah)"/>
+<text class="t4" x="751" y="281" text-anchor="middle" fill="currentColor">Story or narration note: you approve the storyline again first</text>
+</svg></div>
+<p class="fine">Each amber diamond is an approval by a person. A note about pictures or sound goes back to Make. A note about the story goes back to Write, so the script and the video never disagree.</p></div>
+</dialog>
+
+<script>
+(function(){
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return [].slice.call((r||document).querySelectorAll(s))}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function btn(c,x,f){var b=el('button',c,x);b.type='button';b.onclick=f;return b}
+var order=['connect','home','link','check','gaps','look','brief','idea','mood','outline','voice','storyline','build','checks','editor','delivered'];
+var gates=['brief','outline','storyline','final'];
+var S={cc:false,drive:false,el:false,ok:false,appr:{},far:0,ver:1,t:42,sel:-1,pend:0,ans:[],built:false,play:null};
+var quick=matchMedia('(prefers-reduced-motion:reduce)').matches,enter={};
+function tm(s){s=Math.max(0,s);return Math.floor(s/60)+':'+('0'+Math.floor(s%60)).slice(-2)}
+function tf(s){return tm(s)+'.'+Math.round(s*10)%10}
+function cur(){var v=$('.view:not([hidden])');return v?v.id:'connect'}
+
+/* navigation */
+function show(id){
+  var i=order.indexOf(id);if(i<0){i=0;id='connect'}
+  S.far=Math.max(S.far,i);
+  if(S.play){clearInterval(S.play);S.play=null;$('#play').textContent='Play'}
+  $$('.view').forEach(function(v){v.hidden=v.id!==id});
+  var proj=i>1;
+  document.body.classList.toggle('ed',id==='editor');
+  $('#track').hidden=!proj;$('#proj').hidden=!proj;$('#ask').hidden=!proj||id==='editor';
+  $$('.clips a').forEach(function(a){var k=order.indexOf(a.hash.slice(1));a.classList.toggle('cur',k===i);a.classList.toggle('done',k<S.far&&k!==i);
+    if(k===i){a.setAttribute('aria-current','step');if(a.scrollIntoView)a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')});
+  $('#drawer').hidden=true;
+  if(enter[id])enter[id]();
+  var w=$('#work');w.scrollTop=0;if(id!=='editor'&&w.getBoundingClientRect().top<0)w.scrollIntoView();
+}
+function go(id){if(location.hash==='#'+id)show(id);else location.hash=id}
+addEventListener('hashchange',function(){show(location.hash.slice(1))});
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-go],[data-back]');if(!b||b.disabled)return;
+  if(b.dataset.name)$('#pname').textContent=b.dataset.name;
+  if(b.hasAttribute('data-go'))go(b.dataset.go);else go(order[Math.max(0,order.indexOf(cur())-1)]);
+});
+
+/* waiting lists */
+function mark(li,t,c){var e=$('em',li);e.textContent=t;e.className='tag '+c}
+function run(list,done,ms){var li=$$('li',list),n=0;li.forEach(function(x){mark(x,'Waiting','')});
+  (function step(){if(n>=li.length){if(done)done();return}mark(li[n],'Working','def');setTimeout(function(){mark(li[n],'Done','ok');n++;step()},quick?0:(ms||700))})()}
+
+/* connect */
+function conn(){
+  $('#cc-off').hidden=S.cc;$('#cc-on').hidden=!S.cc;
+  var p=$('#ccpill');p.textContent='Claude Code: '+(S.cc?'connected':'not connected');p.className='tag '+(S.cc?'ok':'flag');
+  $('#drive-btn').hidden=S.drive;$('#drive-tag').hidden=!S.drive;
+  var e=$('#el-tag');e.textContent=S.el?'Connected':'Later';e.className='tag '+(S.el?'ok':'');
+  $('#cc-go').disabled=!(S.cc&&S.drive);
+}
+$('#cc-check').onclick=function(){var b=this;b.disabled=true;b.textContent='Checking';setTimeout(function(){S.cc=true;conn()},quick?0:700)};
+$('#drive-btn').onclick=function(){S.drive=true;conn()};
+
+/* folder link and check */
+$('#f-name').oninput=function(){$('#pname').textContent=this.value.trim()||'New video'};
+$('#use-sample').onclick=function(){$('#f-name').value='Accra flood triage walkthrough';$('#pname').textContent=$('#f-name').value;$('#f-link').value='https://drive.google.com/drive/folders/sample-folder';$('#link-hint').hidden=true};
+$('#copy-btn').onclick=function(){var l=$('#f-link');if(!l.value.trim()){$('#link-hint').hidden=false;l.focus();return}
+  $('#link-hint').hidden=true;this.disabled=true;$('#copy-list').hidden=false;run($('#copy-list'),function(){$('#copy-done').hidden=false})};
+function chk(){
+  $('#scr-t').textContent=(S.ok?'3 screenshots':'1 of 3 screenshots')+' in 02_Assets/screenshots';
+  var g=$('#scr-g');g.textContent=S.ok?'Found':'Add 2 more';g.className='tag '+(S.ok?'ok':'flag');
+  $('#check-wait').hidden=S.ok;$('#check-ok').hidden=!S.ok;$('#check-go').disabled=!S.ok;
+}
+$('#recheck').onclick=function(){var b=this;b.disabled=true;$('#pull-list').hidden=false;run($('#pull-list'),function(){S.ok=true;chk()})};
+
+/* gap questions */
+var Q=[{q:'How long should the video be?',o:['About 1 minute','2 to 3 minutes','Up to 5 minutes']},
+ {q:'Does a funder set rules for the video?',h:'For example a length limit, or things that the video must show.',o:['No funder rules','Yes, and I will add the document to the folder','Yes, and I will type them here'],t:'Yes, and I will type them here'},
+ {q:'What is the most important thing to show on the platform?',h:'One or two sentences are enough.',open:true},
+ {q:'When do you need the video?',o:['This week','In two weeks','This month','No deadline']}],qi=-1;
+function gaps(){$('#found').hidden=qi>=0;$('#qcard').hidden=qi<0||qi>=Q.length;$('#qdone').hidden=qi<Q.length;if(qi>=0&&qi<Q.length)drawQ()}
+function drawQ(){
+  var q=Q[qi],c=$('#qcard'),box=el('div','choices'),other,next;c.textContent='';
+  c.appendChild(el('p','eyebrow','Question '+(qi+1)+' of '+Q.length));c.appendChild(el('h2','',q.q));if(q.h)c.appendChild(el('p','fine',q.h));
+  function pick(v){S.ans[qi]=v;next.disabled=!v}
+  if(q.open){other=el('textarea');other.rows=3;other.id='q-text';other.setAttribute('aria-label',q.q);other.placeholder='Type your answer';other.value=S.ans[qi]||'';other.oninput=function(){pick(other.value.trim())};box.appendChild(other)}
+  else{
+    other=el('input');other.type='text';other.id='q-other';other.setAttribute('aria-label','Your own answer');other.placeholder='Type your answer';other.hidden=true;other.oninput=function(){pick(other.value.trim())};
+    q.o.concat(['Other']).forEach(function(o){var b=btn('choice',o,function(){
+      $$('.choice',box).forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+      if(o==='Other'||o===q.t){other.hidden=false;other.focus();pick(other.value.trim())}else{other.hidden=true;pick(o)}});
+      b.setAttribute('aria-pressed',S.ans[qi]===o?'true':'false');box.appendChild(b)});
+    box.appendChild(other);
+  }
+  c.appendChild(box);
+  var act=el('div','act');act.appendChild(btn('btn','Back',function(){qi--;gaps()}));
+  next=btn('btn pri',qi===Q.length-1?'Finish':'Next',function(){qi++;gaps()});next.disabled=!S.ans[qi];act.appendChild(next);c.appendChild(act);
+}
+$('#found-ok').onclick=function(){qi=0;gaps()};
+$('#q-again').onclick=function(){qi=0;gaps()};
+$$('#found [data-chg]').forEach(function(b){b.onclick=function(){var s=el('select');s.setAttribute('aria-label','Change the answer');b.dataset.chg.split('|').forEach(function(o){s.appendChild(el('option','',o))});b.parentNode.replaceChild(s,b.previousElementSibling);b.remove()}});
+
+/* option cards */
+$$('#lookopts .opt').forEach(function(b){b.onclick=function(){$$('#lookopts .opt').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});$('#ref-note').hidden=b.dataset.look!=='ref';$('#bf-type').textContent='Platform walkthrough · '+(b.dataset.look==='ref'?'your own reference video':$('strong',b).textContent)}});
+$$('#mood .opt').forEach(function(b){b.onclick=function(){$$('#mood .opt').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});var d=b.dataset.dir;$('#mix-box').hidden=d!=='mix';
+  if(d!=='mix')$$('.frame.live').forEach(function(f){f.className='frame live '+d})}});
+
+/* confirm or ask for a change */
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-ok],[data-chg2],[data-send]');if(!b)return;var bx=b.closest('.bx');
+  if(b.hasAttribute('data-ok')){bx.textContent='';bx.appendChild(el('span','tag ok','Confirmed'))}
+  else if(b.hasAttribute('data-chg2')){bx.textContent='';var t=el('textarea');t.rows=2;t.placeholder='What should change?';t.setAttribute('aria-label','What should change?');
+    var s=el('button','btn sm','Send to Claude');s.type='button';s.setAttribute('data-send','');bx.appendChild(t);bx.appendChild(s);t.focus()}
+  else{bx.textContent='';bx.appendChild(el('span','tag def','Change sent to Claude'))}
+});
+
+/* approvals: a switch per approval; the brief can also be edited in a dialog */
+var locked=['Video type','Language','Design'];
+function setAppr(a,on){S.appr[a]=on;if(!on)gates.slice(gates.indexOf(a)+1).forEach(function(g){S.appr[g]=false});renderAppr()}
+function renderAppr(){
+  $$('.appr').forEach(function(box){var a=box.dataset.a,on=!!S.appr[a];box.textContent='';
+    var tg=btn('tg','',function(){
+      var later=gates.slice(gates.indexOf(a)+1).filter(function(g){return S.appr[g]});
+      if(on&&later.length){if($('.warn',box))return;var w=el('div','warn');
+        w.appendChild(el('span','','Turning this off also cancels these later approvals: '+later.join(', ')+'.'));
+        w.appendChild(btn('btn sm','Turn it off',function(){setAppr(a,false)}));w.appendChild(btn('btn sm','Keep it on',renderAppr));box.appendChild(w)}
+      else setAppr(a,!on)});
+    tg.setAttribute('role','switch');tg.setAttribute('aria-checked',on?'true':'false');tg.setAttribute('aria-label',box.dataset.label);
+    box.appendChild(tg);box.appendChild(el('b','',box.dataset.label));box.appendChild(el('span','tag '+(on?'ok':''),on?'On':'Off'));
+    if(box.dataset.edit)box.appendChild(btn('btn','Edit',function(){openEdit(box)}));
+    var c=btn('btn pri','Continue',function(){go(box.dataset.next)});c.disabled=!on;box.appendChild(c);
+    box.appendChild(el('span','fine','Approval '+(gates.indexOf(a)+1)+' of 4'));
+  });
+}
+function openEdit(box){
+  var dl=$(box.dataset.edit),body=$('#m-body'),dds=$$('dd',dl),m=$('#modal');body.textContent='';$('#m-title').textContent=box.dataset.title||'Edit';
+  $$('dt',dl).forEach(function(dt,i){var lock=locked.indexOf(dt.textContent)>=0,v=dds[i].textContent,f=el(!lock&&v.length>50?'textarea':'input'),lab=el('label','',dt.textContent+(lock?' · set by Servid':''));
+    if(f.tagName==='INPUT')f.type='text';else f.rows=2;f.id='m-f'+i;f.value=v;f.disabled=lock;lab.htmlFor=f.id;body.appendChild(lab);body.appendChild(f)});
+  $('#m-note').textContent=S.appr[box.dataset.a]?'Saving a change turns this approval off.':'';
+  m._box=box;m.showModal();
+}
+$('#mform').onsubmit=function(e){e.preventDefault();var m=$('#modal'),box=m._box,dds=$$('dd',$(box.dataset.edit)),ch=false;
+  $$('#m-body input,#m-body textarea').forEach(function(f,i){var v=f.value.trim();if(!f.disabled&&v&&v!==dds[i].textContent){dds[i].textContent=v;ch=true}});
+  m.close();if(ch&&S.appr[box.dataset.a])setAppr(box.dataset.a,false)};
+$('#toroute').onclick=function(){$('#route').showModal()};$('#r-x').onclick=function(){$('#route').close()};$('#route').onclick=function(e){if(e.target===this)this.close()};
+$('#m-x').onclick=$('#m-cancel').onclick=function(){$('#modal').close()};
+
+/* voice */
+function voice(){$('#ai-box').hidden=!$('#voice-ai').checked;$('#el-btn').hidden=S.el;$('#voices').hidden=!S.el}
+$$('input[name=voice]').forEach(function(r){r.onchange=voice});
+$('#el-btn').onclick=function(){S.el=true;conn();voice()};
+$$('#voices [data-play]').forEach(function(b){b.onclick=function(){b.textContent='Playing';setTimeout(function(){b.textContent='Play sample'},quick?0:1200)}});
+
+/* build */
+enter.build=function(){if(S.built)return;S.built=true;$('#build-go').disabled=true;run($('#build-list'),function(){$('#build-go').disabled=false},900)};
+$('#build-again').onclick=function(){S.built=false;enter.build()};
+
+/* editor */
+var D=174,SC=[['1.1','Hook',0,18,'It rains in Accra. For most people, it is a normal wet afternoon.'],['1.2','Problem',18,17,'In Accra, a flood can build within hours.'],['2.1','Forecast',35,35,'The triage tool joins the forecast with maps that show who is exposed.'],['2.2','Brief',70,40,'The brief lists the places to check first.'],['2.3','Official',110,30,'The official decides. The tool does not.'],['3.1','Impact',140,34,'With an early brief, the trader can move her goods in time.']];
+var C=[];SC.forEach(function(s){C.push({k:'scene',n:s[0]+' '+s[1],s:s[2],d:s[3]},{k:'voice',n:'Voice '+s[0],s:s[2]+1,d:s[3]-2})});
+C.push({k:'cap',n:'Captions',s:0,d:D},{k:'music',n:'Rain',s:0,d:35},{k:'music',n:'Music',s:35,d:139},{k:'sfx',n:'Low tone',s:18,d:6},{k:'sfx',n:'Click',s:40,d:2},{k:'sfx',n:'Click',s:52,d:2},{k:'sfx',n:'Tick',s:76,d:2},{k:'sfx',n:'Tick',s:88,d:2},{k:'sfx',n:'Confirm',s:128,d:3},{k:'sfx',n:'Logo sound',s:168,d:5});
+var TR=[['scene','Scenes'],['cap','Captions'],['voice','Voice'],['music','Music'],['sfx','Sound']];
+var CM=[{t:42,on:'2.1 Forecast',x:'Make the map larger.',st:''}],H=[['Claude','Built 6 scenes from the storyline',0],['Claude','Rendered version 1',0]];
+function scAt(t){for(var i=SC.length-1;i>=0;i--)if(t>=SC[i][2])return i;return 0}
+function say(w,x,box){var m=el('div','m '+w,x);box=box||$('#msgs');box.appendChild(m);box.scrollTop=1e6;return m}
+function log(who,x,t){H.push([who,x,t]);drawSide()}
+function drawTL(){
+  var lanes=$('#lanes');lanes.textContent='';
+  var r=el('div','trk ruler'),rl=el('div','lane');r.appendChild(el('span','tl-l','Time'));
+  for(var t=0;t<D;t+=30){var sp=el('span','',tm(t));sp.style.left=(t/D*100)+'%';rl.appendChild(sp)}r.appendChild(rl);lanes.appendChild(r);
+  TR.forEach(function(tr){var row=el('div','trk'),lane=el('div','lane');row.appendChild(el('span','tl-l',tr[1]));
+    C.forEach(function(c,i){if(c.k!==tr[0])return;var b=btn('clip k-'+c.k+(i===S.sel?' on':''),c.n,function(e){e.stopPropagation();S.sel=i;S.t=c.s;drawTL();drawEd()});
+      b.style.left=(c.s/D*100)+'%';b.style.width=(c.d/D*100)+'%';b.title=c.n+', starts '+tm(c.s);lane.appendChild(b)});
+    row.appendChild(lane);lanes.appendChild(row)});
+  var ov=el('div','ov'),ph=el('i','phd');ph.style.left=(S.t/D*100)+'%';ov.appendChild(ph);
+  CM.forEach(function(c){var m=el('i','cm');m.style.left=(c.t/D*100)+'%';ov.appendChild(m)});lanes.appendChild(ov);
+}
+function drawEd(){
+  var i=scAt(S.t),s=SC[i],c=C[S.sel];
+  $('#tnow').textContent=tm(S.t)+' / '+tm(D);$('#f-hl').textContent=s[0]+' '+s[1];$('#f-cap').textContent=s[4];
+  var p=$('.phd');if(p)p.style.left=(S.t/D*100)+'%';
+  $$('#sl-list li').forEach(function(li,k){li.classList.toggle('on',k===i)});
+  var fixed=c&&(c.k==='scene'||c.k==='cap');
+  $('#sel-t').textContent=c?c.n+' · starts '+tf(c.s)+' · '+c.d+' s long':'Click a clip to select it. Click the timeline to move the playhead.';
+  $('#nudge').hidden=!c||fixed;$('#fixed').hidden=!fixed;
+  $('#cm-at').textContent='At '+tm(S.t)+' · on '+(c?c.n:s[0]+' '+s[1]);
+}
+function drawSide(){
+  var cl=$('#cm-list');cl.textContent='';
+  CM.forEach(function(c){var li=el('li');li.appendChild(el('b','',tm(c.t)));li.appendChild(el('span','',c.x));li.appendChild(el('em','',c.on));
+    if(c.st)li.appendChild(el('span','tag '+(c.st==='Resolved'?'ok':'def'),c.st));
+    else li.appendChild(btn('btn sm','Send to Claude',function(e){e.stopPropagation();c.st='Sent to Claude';tab('tab','chat');drawSide();ask('At '+tm(c.t)+', on '+c.on+': '+c.x)}));
+    li.onclick=function(){S.t=c.t;drawEd()};cl.appendChild(li)});
+  var hl=$('#hs-list');hl.textContent='';
+  H.slice().reverse().forEach(function(h){var li=el('li');li.appendChild(el('b','',h[0]));li.appendChild(el('span','',h[1]));li.appendChild(el('em','','at '+tm(h[2])));li.onclick=function(){S.t=h[2];drawEd()};hl.appendChild(li)});
+  drawTL();
+}
+function tab(kind,n){var attr=kind==='tab'?'tab':'vtab',pane=kind==='tab'?'pane':'vpane';
+  $$('[data-'+attr+']').forEach(function(b){b.setAttribute('aria-selected',b.dataset[attr]===n?'true':'false')});
+  $$('[data-'+pane+']').forEach(function(p){p.hidden=p.dataset[pane]!==n})}
+$$('[data-tab]').forEach(function(b){b.onclick=function(){tab('tab',b.dataset.tab)}});
+$$('[data-vtab]').forEach(function(b){b.onclick=function(){tab('vtab',b.dataset.vtab)}});
+function done(note){S.ver++;var v=$('#ver'),o=el('option','','Version '+S.ver);v.appendChild(o);v.value=o.value;
+  CM.forEach(function(c){if(c.st==='Sent to Claude')c.st='Resolved'});say('c','Done. This is in version '+S.ver+'.');log('Claude',note,S.t)}
+function ask(v){
+  say('u',v);var short=v.length>64?v.slice(0,61)+'...':v;
+  if(/\b(say|says|said|narrat\w*|word\w*|script|sentence|voice-?over)\b/i.test(v)){
+    S.pend++;$('#final').disabled=true;say('c','This changes the narration. Approve the storyline change first. Then I apply it.');
+    var card=el('div','m gatecard');card.appendChild(el('b','','Storyline change'));card.appendChild(el('span','',short));
+    card.appendChild(btn('btn approve sm','Approve storyline change',function(){card.remove();S.pend--;$('#final').disabled=S.pend>0;log('You','Approved a storyline change',S.t);done('Changed the narration and timed the scene again')}));
+    $('#msgs').appendChild(card);$('#msgs').scrollTop=1e6;
+  }else setTimeout(function(){done('Applied: '+short)},quick?0:500);
+}
+$('#chatform').onsubmit=function(e){e.preventDefault();var i=$('#chat-input'),v=i.value.trim();if(!v)return;i.value='';ask(v)};
+$('#cmform').onsubmit=function(e){e.preventDefault();var i=$('#cm-input'),v=i.value.trim();if(!v)return;i.value='';var c=C[S.sel],s=SC[scAt(S.t)];
+  CM.push({t:S.t,on:c?c.n:s[0]+' '+s[1],x:v,st:''});log('You','Commented: '+v,S.t)};
+$('#tool-c').onclick=function(){tab('tab','comments');$('#cm-input').focus()};
+$$('#nudge button').forEach(function(b){b.onclick=function(){var c=C[S.sel],d=+b.dataset.d,o=c.s;c.s=Math.max(0,Math.min(D-c.d,c.s+d));if(c.s===o)return;S.t=c.s;
+  log('You','Moved "'+c.n+'" '+(d>0?'later':'earlier')+': '+tf(o)+' to '+tf(c.s),c.s);drawEd()}});
+$('#lanes').onclick=function(e){var r=$('.ov').getBoundingClientRect();if(e.clientX<r.left)return;S.t=Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*D);S.sel=-1;drawTL();drawEd()};
+$('#play').onclick=function(){var b=this;if(S.play){clearInterval(S.play);S.play=null;b.textContent='Play';return}
+  b.textContent='Pause';if(S.t>=D)S.t=0;S.play=setInterval(function(){S.t=Math.min(D,S.t+1);drawEd();if(S.t>=D){clearInterval(S.play);S.play=null;b.textContent='Play'}},250)};
+$('#final').onclick=function(){S.appr.final=true;log('You','Approved the final video',S.t);go('delivered')};
+function fit(){var s=$('.stage'),f=$('.stage .frame');if(!s||!s.clientWidth)return;var wide=innerWidth>=980;f.style.width=Math.max(200,Math.min(s.clientWidth-24,wide?(s.clientHeight-24)*16/9:9999))+'px'}
+enter.editor=function(){drawTL();drawEd();fit()};
+addEventListener('resize',function(){if(cur()==='editor')fit()});
+SC.forEach(function(s,k){var li=el('li');li.appendChild(el('b','',s[0]));li.appendChild(el('span','',s[4]));li.appendChild(el('em','',s[1]+' · starts '+tm(s[2])));li.onclick=function(){S.t=s[2];drawEd()};$('#sl-list').appendChild(li)});
+say('c','This is the first cut. Tell me what to change, or add comments on the timeline. I apply picture, sound and timing changes at once. A change to the narration needs your approval first.');
+
+/* ask Claude drawer, for the guided steps */
+$('#ask').onclick=function(){var d=$('#drawer');d.hidden=!d.hidden;if(!d.hidden&&!$('#dmsgs').children.length)say('c','Ask me about this step. In this prototype I give one sample answer.',$('#dmsgs'))};
+var SAVED=[['servid-state.json','Where you are, your choices and your approvals','link'],['intake-log.md','What Claude found in the folder, and your answers','gaps'],['brief.md','The brief','brief'],['idea-summary.md','The four idea boxes','idea'],['mood-board.md','The look and mood that you chose','mood'],['outline.md','The outline with times','outline'],['storyline.md','The storyline and the voice choice','storyline'],['scenes/ and audio/','The video project: scenes, voice, music, sound','build'],['review-log.md','Chat, comments and the history of changes','checks']];
+$('#tocc').onclick=function(){var cur=order.indexOf(location.hash.slice(1)),ul=$('#c-rows'),a=$('.clips a.cur'),started=S.far>=order.indexOf('link');ul.textContent='';
+  $('#c-lead').textContent=started?'Claude Code goes on from where you are now: '+(a&&cur>=order.indexOf('link')?a.firstChild.textContent:'your list of videos')+'.':'You have no video yet. After you start one, Servid saves each step here.';
+  SAVED.forEach(function(f){var li=document.createElement('li'),ok=S.far>order.indexOf(f[2]);li.innerHTML='<b></b><span></span><em class="tag'+(ok?' ok':'')+'">'+(ok?'Saved':'Not yet')+'</em>';li.children[0].textContent=f[0];li.children[1].textContent=f[1];ul.appendChild(li)});
+  $('#c-cmd').hidden=!started;$('#ccm').showModal()};
+$('#c-x').onclick=function(){$('#ccm').close()};$('#ccm').onclick=function(e){if(e.target===this)this.close()};
+$('#dclose').onclick=function(){$('#drawer').hidden=true};
+$('#dform').onsubmit=function(e){e.preventDefault();var i=$('#d-input'),v=i.value.trim();if(!v)return;i.value='';say('u',v,$('#dmsgs'));say('c','This is a prototype, so I cannot answer yet. In the real app, Claude Code answers here.',$('#dmsgs'))};
+
+conn();chk();gaps();voice();renderAppr();drawSide();drawEd();show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

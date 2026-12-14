@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SERVIR video workflow</title>
+<meta name="claude:search" content="A step-by-step plan for the SERVIR video generator workflow. It shows four phases (brief, write, make, review), the approvals between them, the Google Drive folder structure, the first video type, a sample storyline table, the setup requirements, the guardrails, the decisions made and the first build steps. A long light page in a paper-and-ink style, with monospace text and a flow diagram at the top. Also called a video production pipeline or process map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+/* Plan: light only, by choice: the page looks the same in a light or a dark app. Paper-and-ink, to match the prototype. Neutral paper ground, one monospace face, ink outlines, pastel fills: blue marks you, mint marks Claude, amber marks an approval by a person. One left-aligned column, 1120px max. Each phase is a numbered step list closed by an amber approval band. */
+color-scheme:light;--page:#f6f3ee;--card:#fefdfb;--sunken:#eeeae3;--ink:#1d1b18;--body:#34302b;--muted:#6b665e;--line:#e0dacf;--line-2:#c9c1b3;--edge:#3a362f;--drop:#1d1b18;
+--brand:#1d1b18;--brand-text:#1d1b18;--brand-soft:#cfe2f1;--green-soft:#d9ebd3;--amber:#ffcf85;--amber-soft:#fbe6c2;--amber-ink:#5c3d00;
+--hero:#f6f3ee;--display:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--text:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;--pop:1.5px 2.5px 0 var(--drop);--lift:inset 0 1px 0 rgba(255,255,255,.6),0 1px 0 rgba(60,50,35,.06),0 10px 22px -16px rgba(60,50,35,.35)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--body);font:16px/1.55 var(--text)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:var(--display);color:var(--ink);text-wrap:balance;margin:0}
+h2{font-size:clamp(1.75rem,4vw,2.25rem);line-height:1.1;text-transform:uppercase}
+h3{font-size:1.25rem;line-height:1.2}
+p{margin:0;max-width:68ch}
+a{color:var(--brand-text)}
+a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+code{font:500 .92em var(--text);background:var(--sunken);color:var(--ink);padding:.1em .4em;border-radius:4px}
+section{padding:64px 0;scroll-margin-top:48px}
+.eyebrow{font:700 .75rem/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--brand-text);margin-bottom:10px;max-width:none}
+.sub{font-size:1.125rem;margin-top:12px;color:var(--body)}
+.chip{display:inline-block;font:700 .6875rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;border-radius:999px}
+.chip.you{background:var(--brand-soft);color:var(--brand-text)}.chip.claude{background:var(--green-soft);color:var(--ink)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--hero);color:var(--body);padding:56px 0 44px;border-bottom:1px solid var(--line)}
+.hero .eyebrow{color:var(--brand-text)}
+.hero h1{color:var(--ink);font-size:clamp(2.5rem,8vw,4.75rem);line-height:1.02;font-weight:800;text-transform:uppercase;letter-spacing:-.025em}
+.hero h1 span{color:var(--brand)}
+.hero .lead{font-size:1.125rem;color:var(--body);margin-top:20px;max-width:62ch}
+.facts{list-style:none;display:flex;flex-wrap:wrap;gap:12px 40px;padding:0;margin:32px 0 0;font:400 .9375rem var(--text);color:var(--muted)}
+.facts b{font:800 2rem/1 var(--display);color:var(--brand-text);margin-right:8px;font-variant-numeric:tabular-nums}
+.facts li{display:flex;align-items:baseline}
+</style>
+<header class="hero">
+<div class="wrap">
+<p class="eyebrow">Plan v0.4 · 14 December 2026 · Product shape agreed · A prototype exists · Engine test and Drive test done</p>
+<h1>From idea <span>to video</span></h1>
+<p class="lead">A step-by-step workflow for Servid, the SERVIR Video Generator. Anyone in SERVIR and its hubs briefs Claude the way they would brief a freelance video editor. Claude writes the story, makes the video and changes it until they approve it. You do each step in the Servid app, or by chat in Claude Code.</p>
+<ul class="facts">
+<li><b>4</b> phases</li>
+<li><b>4</b> approvals by a person</li>
+<li><b>1</b> Drive folder per video</li>
+</ul>
+</div>
+</header>
+
+<style>
+.jump{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.jump .wrap{display:flex;gap:2px;overflow-x:auto}
+.jump a{flex:none;padding:14px 12px;font:700 .8125rem/1 var(--display);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;color:var(--muted)}
+.jump a:hover{color:var(--brand-text)}
+</style>
+<nav class="jump" aria-label="Sections">
+<div class="wrap">
+<a href="#route">Route</a><a href="#setup">Setup</a><a href="#brief">1 Brief</a><a href="#write">2 Write</a><a href="#make">3 Make</a><a href="#review">4 Review</a><a href="#guardrails">Guardrails</a><a href="#decisions">Decided</a><a href="#next">Next</a>
+</div>
+</nav>
+
+<style>
+.flow{margin:32px 0 0}
+.flow svg{display:block;width:100%;min-width:980px;height:auto;color:var(--ink);font-family:var(--display)}
+.flow .box{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+.flow .gate{fill:var(--amber);stroke:currentColor;stroke-width:1.5}
+.flow .ln{fill:none;stroke:currentColor;stroke-width:1.5}
+.flow .back{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.6}
+.flow .t1{font-size:20px;font-weight:700;letter-spacing:.02em}
+.flow .t2{font:400 13px var(--text)}
+.flow .t3{font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.72}
+.flow .t4{font:400 12.5px var(--text)}
+figcaption{margin-top:14px;color:var(--muted);font-size:.9375rem;max-width:72ch}
+.roles{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:40px}
+.roles div{border-top:2px solid var(--ink);padding-top:14px}
+.roles h3{margin:10px 0 6px}
+.roles p{font-size:.9375rem}
+.swipe{display:none;margin-top:20px;font-size:.875rem;color:var(--muted)}
+@media (max-width:1020px){.swipe{display:block}.flow{margin-top:8px}}
+@media (max-width:760px){.roles{grid-template-columns:1fr}}
+</style>
+<section id="route">
+<div class="wrap">
+<p class="eyebrow">The route</p>
+<h2>Four phases, like a job with a video editor</h2>
+<p class="sub">You hire an editor. You brief them. They send a script, then a first cut. You send notes until it is right. This workflow keeps that order and adds SERVIR rules at each step.</p>
+<p class="swipe">Swipe sideways to see the whole route.</p>
+<figure class="flow">
+<div class="scroll">
+<svg viewBox="0 48 1280 256" role="img" aria-label="Flow from idea to video through four phases: Brief, Write, Make and Review. A person approves after Brief, twice in Write and at the end of Review. An automatic check runs after Make. Notes from Review go back to Make or to Write.">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<text class="t3" x="216" y="68" text-anchor="middle" fill="currentColor">YOU BRING</text>
+<text class="t3" x="476" y="68" text-anchor="middle" fill="currentColor">CLAUDE WRITES, YOU APPROVE</text>
+<text class="t3" x="736" y="68" text-anchor="middle" fill="currentColor">CLAUDE BUILDS</text>
+<text class="t3" x="996" y="68" text-anchor="middle" fill="currentColor">YOU COMMENT, CLAUDE CHANGES</text>
+<rect class="box" x="12" y="102" width="84" height="44" rx="22"/>
+<text class="t1" x="54" y="131" text-anchor="middle" fill="currentColor" style="font-size:16px">IDEA</text>
+<line class="ln" x1="96" y1="124" x2="126" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="128" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="216" y="120" text-anchor="middle" fill="currentColor">1 · BRIEF</text>
+<text class="t2" x="216" y="144" text-anchor="middle" fill="currentColor">Context, files, rules</text>
+<line class="ln" x1="304" y1="124" x2="322" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="324,124 346,102 368,124 346,146"/>
+<text x="346" y="129" text-anchor="middle" fill="#212121" style="font-size:13px;font-weight:700">1</text>
+<text class="t4" x="346" y="176" text-anchor="middle" fill="currentColor">Brief</text>
+<text class="t4" x="346" y="192" text-anchor="middle" fill="currentColor">confirmed</text>
+<line class="ln" x1="368" y1="124" x2="386" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="388" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="476" y="120" text-anchor="middle" fill="currentColor">2 · WRITE</text>
+<text class="t2" x="476" y="144" text-anchor="middle" fill="currentColor">Idea, mood board, storyline</text>
+<line class="ln" x1="564" y1="124" x2="582" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="584,124 606,102 628,124 606,146"/>
+<text x="606" y="129" text-anchor="middle" fill="#212121" style="font-size:12px;font-weight:700">2·3</text>
+<text class="t4" x="606" y="176" text-anchor="middle" fill="currentColor">Outline, then</text>
+<text class="t4" x="606" y="192" text-anchor="middle" fill="currentColor">storyline approved</text>
+<line class="ln" x1="628" y1="124" x2="646" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="648" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="736" y="120" text-anchor="middle" fill="currentColor">3 · MAKE</text>
+<text class="t2" x="736" y="144" text-anchor="middle" fill="currentColor">Audio, scenes, first cut</text>
+<line class="ln" x1="824" y1="124" x2="844" y2="124" marker-end="url(#ah)"/>
+<circle class="box" cx="866" cy="124" r="20"/>
+<polyline class="ln" points="857,124 863,131 876,117" style="stroke-width:2.5"/>
+<text class="t4" x="866" y="176" text-anchor="middle" fill="currentColor">Automatic</text>
+<text class="t4" x="866" y="192" text-anchor="middle" fill="currentColor">preflight check</text>
+<line class="ln" x1="886" y1="124" x2="906" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="908" y="84" width="176" height="80" rx="10"/>
+<text class="t1" x="996" y="120" text-anchor="middle" fill="currentColor">4 · REVIEW</text>
+<text class="t2" x="996" y="144" text-anchor="middle" fill="currentColor">Notes, versions, sign-off</text>
+<line class="ln" x1="1084" y1="124" x2="1102" y2="124" marker-end="url(#ah)"/>
+<polygon class="gate" points="1104,124 1126,102 1148,124 1126,146"/>
+<text x="1126" y="129" text-anchor="middle" fill="#212121" style="font-size:13px;font-weight:700">4</text>
+<text class="t4" x="1126" y="176" text-anchor="middle" fill="currentColor">Final</text>
+<text class="t4" x="1126" y="192" text-anchor="middle" fill="currentColor">sign-off</text>
+<line class="ln" x1="1148" y1="124" x2="1166" y2="124" marker-end="url(#ah)"/>
+<rect class="box" x="1168" y="102" width="100" height="44" rx="22"/>
+<text class="t1" x="1218" y="131" text-anchor="middle" fill="currentColor" style="font-size:16px">VIDEO</text>
+<path class="back" d="M966 164V236H736V168" marker-end="url(#ah)"/>
+<text class="t4" x="851" y="229" text-anchor="middle" fill="currentColor">Picture or sound note</text>
+<path class="back" d="M1026 164V288H476V168" marker-end="url(#ah)"/>
+<text class="t4" x="751" y="281" text-anchor="middle" fill="currentColor">Story or narration note: you approve the storyline again first</text>
+</svg>
+</div>
+<figcaption>Each amber diamond is an approval by a person. A note about pictures or sound goes back to Make. A note about the story goes back to Write, so the script and the video never disagree.</figcaption>
+</figure>
+<div class="roles">
+<div><span class="chip you">You</span><h3>The requester</h3><p>Anyone in SERVIR or a hub with an idea: a scientist, a technical lead, a director, a board member. You give the brief and you approve each step, the final video included.</p></div>
+<div><span class="chip claude">Claude</span><h3>The editor</h3><p>Reads your folder, writes the story, makes the audio and the scenes, runs the checks and applies your notes.</p></div>
+</div>
+<p class="note"><b>Two ways to work, one project.</b> Servid runs on your own computer. Open the Servid app for guided screens and a video editor, or chat in Claude Code. Both use the same project folder, and Servid saves each step there, so you can switch at any time and you never start again. <a href="https://claude.ai/artifact/GEErDMLZRBoH7aMkjprDjb">Try the clickable prototype of the app.</a></p>
+</div>
+</section>
+
+<style>
+.band{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:780px;font-size:.9375rem;margin-top:28px}
+th{text-align:left;font:700 .75rem/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:10px 14px 10px 0;border-bottom:2px solid var(--line-2)}
+td{padding:14px 14px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td b,td strong{color:var(--ink)}
+.note{margin-top:20px;padding:14px 18px;background:var(--sunken);border-radius:10px;font-size:.9375rem;max-width:none}
+.note b{color:var(--ink)}
+</style>
+<section id="setup" class="band">
+<div class="wrap">
+<p class="eyebrow">Before the first video</p>
+<h2>What each person needs</h2>
+<p class="sub">You need rows 1 to 3 and row 6. Row 4 is optional: you can upload your finished video to Drive by hand. Row 5 is only for an AI voice, sound effects or music. Servid installs row 7 for you.</p>
+<div class="scroll">
+<table>
+<thead><tr><th style="width:27%">What</th><th style="width:33%">Why</th><th>How to get it</th></tr></thead>
+<tbody>
+<tr><td><b>1. A paid Claude plan</b><br>with Claude Code on your computer</td><td>Claude does the writing and the building, on your computer. Pro, Max, Team and Enterprise plans include Claude Code.</td><td>One seat per requester. Install Claude Code once. Eligible nonprofits get a discount on Team and Enterprise plans.</td></tr>
+<tr><td><b>2. The Servid plugin</b><br>we build this</td><td>Holds this workflow, the guardrails, the video type, the storyline template, the writing rules, the design system and the Servid app.</td><td>You add it to Claude Code once. One start command opens the app, already connected.</td></tr>
+<tr><td><b>3. Google Drive connector</b><br>and one working folder per video</td><td>Drive is the shared home of every video. Claude reads your folder from there.</td><td>Connect Google Drive to Claude once. Make your folder inside <a href="https://drive.google.com/drive/folders/sample-folder">the shared SERVIR video folder</a>, as Phase 1 shows.</td></tr>
+<tr><td><b>4. Google Drive for desktop</b><br>optional</td><td>Servid saves the finished files on your computer, and you upload the final MP4 to your Drive folder by hand. If Drive for desktop is already connected, Servid copies the files to your Drive folder and Drive for desktop syncs them.</td><td>Nothing to install. If you use it, keep your Servid projects outside the folders that it syncs.</td></tr>
+<tr><td><b>5. Your own ElevenLabs account</b></td><td>AI voice-over, sound effects and music. Skip it when you record the voice yourself.</td><td>Each requester signs in to their own account in the browser. Nobody types a key. Servid asks for it when you choose an AI voice. A paid ElevenLabs plan may be needed; this is an open question.</td></tr>
+<tr><td><b>6. Node.js and FFmpeg</b><br>on your computer</td><td>HyperFrames needs both, and they cannot sit inside the project folder.</td><td>Install Node.js 22.19 or later and FFmpeg once. Servid checks for them and tells you how.</td></tr>
+<tr><td><b>7. HyperFrames</b><br>the video engine</td><td>Turns HTML scenes into an MP4. Open source under Apache 2.0, so we can limit and adapt it.</td><td>Servid installs it once per computer, outside every synced folder, with the Chrome that it renders with. The first render needs an internet connection.</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note"><b>Tested on 14 December 2026, on one Mac.</b> HyperFrames rendered 20 seconds of full-quality video in about 15 seconds. ElevenLabs made a voice line, a sound effect and music, and HyperFrames mixed them under the video. Not tested yet: a new laptop, Windows and a long video. The way Servid connects to your own Claude Code must still be checked against Anthropic's terms.</p>
+</div>
+</section>
+
+<style>
+.phase-head{display:flex;gap:20px;align-items:flex-start}
+.phase-head .num{font:700 5.5rem/.85 var(--display);color:var(--brand);font-variant-numeric:tabular-nums}
+.io{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:28px 0 0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.io div{padding:16px 20px;border-left:1px solid var(--line)}
+.io div:first-child{border-left:0}
+.io dt{font:700 .75rem/1.2 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.io dd{margin:0;font-size:.9375rem;color:var(--ink)}
+.steps{list-style:none;padding:0;margin:28px 0 0}
+.steps>li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px 16px;padding:22px 0;border-top:1px solid var(--line)}
+.steps .n{font:700 1.25rem/1.3 var(--display);color:var(--brand-text);font-variant-numeric:tabular-nums}
+.steps h3{margin:8px 0 6px}
+.steps ul{margin:8px 0 0;padding-left:20px;max-width:68ch}
+.steps ul li{margin:3px 0}
+.who{display:flex;gap:6px}
+.gate{display:flex;gap:16px;align-items:flex-start;padding:18px 22px;background:var(--amber-soft);border-radius:10px;color:var(--amber-ink)}
+.gate .dia{flex:none;width:16px;height:16px;margin:5px 4px 0 6px;background:var(--amber);border:1.5px solid var(--amber-ink);transform:rotate(45deg)}
+.gate-t{font:700 1rem/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.gate p{max-width:none}
+.ex{margin-top:14px;padding:16px 20px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.ex .eyebrow{margin-bottom:8px}
+.ex p,.ex li{font-size:.9375rem}
+.tree{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden;font-size:.9375rem}
+.tree .root{padding:12px 18px;border-bottom:1px solid var(--line-2);color:var(--ink)}
+.tree .row{display:grid;grid-template-columns:210px minmax(0,1fr) 90px;gap:4px 16px;padding:11px 18px 11px 34px;border-bottom:1px solid var(--line)}
+.tree .row:last-child{border-bottom:0}
+.tree .row>code{justify-self:start;align-self:start}
+@media (max-width:760px){.io{grid-template-columns:1fr}.io div{border-left:0;border-top:1px solid var(--line)}.io div:first-child{border-top:0}.tree .row{grid-template-columns:1fr;padding-left:18px}.phase-head .num{font-size:4rem}.steps>li{grid-template-columns:40px minmax(0,1fr)}}
+</style>
+<section id="brief">
+<div class="wrap">
+<div class="phase-head"><span class="num">1</span><div><p class="eyebrow">Phase 1</p><h2>Brief</h2><p class="sub">Give Claude everything a new video editor needs on day one.</p></div></div>
+<dl class="io">
+<div><dt>You bring</dt><dd>The idea, the documents, the assets and any reference videos.</dd></div>
+<div><dt>Claude does</dt><dd>Reads the folder, files each item in its place and lists what is missing.</dd></div>
+<div><dt>You get</dt><dd>A one-page brief, <code>brief.md</code>, that you confirm.</dd></div>
+</dl>
+<p class="note"><b>In the Servid app.</b> Four short screens come before the brief: give the folder link, see the folder check, answer only the questions that your documents do not answer (choices first), and choose the look.</p>
+<ol class="steps">
+<li><span class="n">1.1</span><div><div class="who"><span class="chip you">You</span></div><h3>Create your working folder in the shared Drive folder</h3><p>Open <a href="https://drive.google.com/drive/folders/sample-folder">the shared SERVIR video folder</a> in Google Drive and make one folder per video there. Give it this name and these five subfolders. Claude finds your files by the subfolder names, so keep them exact.</p>
+<div class="tree">
+<div class="root"><code>SERVIR-Video_&lt;project&gt;_&lt;year-month&gt;</code> &nbsp;for example <code>SERVIR-Video_Accra-Flood-Triage_2026-12</code></div>
+<div class="row"><code>01_Documents</code><span>Concept note, proposal, the funder's call and its video rules, reports, data sheets.</span><span class="chip you" style="justify-self:start;align-self:start">You</span></div>
+<div class="row"><code>02_Assets</code><span>Subfolders <code>logos</code>, <code>screenshots</code>, <code>prototype</code>, <code>slides</code>, <code>photos</code> and <code>brand</code>.</span><span class="chip you" style="justify-self:start;align-self:start">You</span></div>
+<div class="row"><code>03_Video-References</code><span>MP4 files of videos you like. <code>links.md</code> for videos that cannot be downloaded.</span><span class="chip you" style="justify-self:start;align-self:start">You</span></div>
+<div class="row"><code>04_Working</code><span>The brief, idea summary, mood board, outline, storyline and audio files. Claude keeps them in the project folder on your computer.</span><span class="chip claude" style="justify-self:start;align-self:start">Claude</span></div>
+<div class="row"><code>05_Outputs</code><span>Each version of the video (<code>v1</code>, <code>v2</code>, <code>final</code>) with its change list. Claude makes them on your computer, and you upload the final MP4 here.</span><span class="chip claude" style="justify-self:start;align-self:start">Claude</span></div>
+</div>
+<ul>
+<li>Use original files. Logos are SVG or PNG with a transparent background. Screenshots are full size.</li>
+<li>You can add a file later. Put it in the Drive folder and choose “Check again”. Claude copies only the new file and writes it in <code>04_Working/intake-log.md</code>. A file in the wrong subfolder is sorted in the copy on your computer. Claude does not move files in Drive.</li>
+<li>Do not add personal or sensitive data unless it is cleared for public use.</li>
+</ul></div></li>
+<li><span class="n">1.2</span><div><div class="who"><span class="chip you">You</span></div><h3>Write the brief</h3><p>Write it as a document in <code>01_Documents</code>, or let Servid ask you. Servid first shows what it found in your documents, then asks only for what is missing. More detail gives a better first cut.</p>
+<ul>
+<li><b>The idea.</b> What it is and which problem it solves.</li>
+<li><b>How it works.</b> How it is or will be implemented, and what exists today.</li>
+<li><b>Stakeholders.</b> Partners, government offices, communities, funders.</li>
+<li><b>Audience.</b> Who watches the video and what they must do after it.</li>
+<li><b>Format.</b> Length, screen shape (16:9 or 9:16), language, captions.</li>
+<li><b>Funder rules.</b> Each rule that the call sets for the video.</li>
+<li><b>Deadline.</b></li>
+</ul>
+<div class="ex"><p class="eyebrow">Example: a Rockefeller Cities Deliver call</p><p>The call sets these rules for the video: 5 minutes at most, the presenter is visible, record with Loom or Zoom and share a link, show the solution at its current stage, and say so if a voice or an avatar is synthetic. Claude reads these rules before any writing starts. The length limit is 5:00. A platform walkthrough fits the rule to show the solution. The first release does not put a presenter on screen, so Claude tells you this at the brief and you decide how to go on.</p></div></div></li>
+<li><span class="n">1.3</span><div><div class="who"><span class="chip you">You</span></div><h3>Add the assets</h3><p>Organisation and partner logos, platform screenshots, a prototype HTML page if you have one, the slide deck you want on screen, maps and photos. Put each in its subfolder of <code>02_Assets</code>.</p></div></li>
+<li><span class="n">1.4</span><div><div class="who"><span class="chip you">You</span></div><h3>Add reference videos, if you have them</h3><p>Put MP4 files in <code>03_Video-References</code>. If you give a Google Drive link, Claude copies the video there. For other links, Claude keeps the link in <code>links.md</code> and asks you for the MP4, because Claude cannot download from most video websites. A reference sets the style. Claude never copies it.</p></div></li>
+<li><span class="n">1.5</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>No reference? Start from the platform walkthrough</h3><p>The first release makes one video type: the platform walkthrough. It shows a tool, a dashboard or a prototype with its real screens, and it tells the story around them. Servid shows three styles of walkthrough to choose from: story first, guided tour and quick highlights. Or you use your own reference video.</p>
+<p style="margin-top:12px;font-size:.9375rem;color:var(--muted)">Planned for later: presenter with slides, faceless explainer, flat cartoon story, launch video from a web page and field footage edit.</p></div></li>
+<li><span class="n">1.6</span><div><div class="who"><span class="chip you">You</span></div><h3>Add a brand guideline or design system, if you have one</h3><p>Put it in <code>02_Assets/brand</code>. If you give none, Claude uses the SERVIR Design System: SERVIR blue, green and amber, Roboto Condensed headlines and Roboto text. That system is a living document. Each new video follows its latest version.</p></div></li>
+<li><span class="n">1.7</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Check the folder and write the brief back</h3><p>Claude reads every file, sorts stray uploads into the correct subfolder of the copy on your computer, lists what is missing and writes <code>04_Working/brief.md</code>. The brief names the idea, the audience, the video type, the length limit, the funder rules and the design system.</p></div></li>
+</ol>
+<div class="gate"><span class="dia" aria-hidden="true"></span><div><p class="gate-t">Approval 1 · Brief confirmed</p><p>You read the brief, correct it with Edit if needed, and turn the approval on. Claude writes no story before this. A later change to the brief turns the approval off again.</p></div></div>
+</div>
+</section>
+
+<style>
+.dd svg{display:block;width:100%;max-width:660px;height:auto;color:var(--ink);font-family:var(--display);margin-top:14px}
+.dd .a{fill:var(--card);stroke:currentColor;stroke-width:1.5}
+.dd .b{fill:var(--brand-soft);stroke:currentColor;stroke-width:1.5}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.pair p{margin-top:8px}
+.pair b{color:var(--ink)}
+.story td{font-size:.875rem;padding-right:16px}
+.story td i{display:block;margin-top:6px;color:var(--muted)}
+.story td:first-child{white-space:nowrap}
+.story .part td{background:var(--sunken);font:700 .8125rem/1.2 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);padding:8px 12px}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+</style>
+<section id="write" class="band">
+<div class="wrap">
+<div class="phase-head"><span class="num">2</span><div><p class="eyebrow">Phase 2</p><h2>Write</h2><p class="sub">Agree on the story on paper. A change costs little here and much after the render.</p></div></div>
+<dl class="io">
+<div><dt>You bring</dt><dd>Choices and corrections.</dd></div>
+<div><dt>Claude does</dt><dd>Writes the idea summary, the mood board, the outline and the storyline. Each is a file in <code>04_Working</code> that you read in the app.</dd></div>
+<div><dt>You get</dt><dd>An approved storyline that tells voice, screen, motion and sound for each second.</dd></div>
+</dl>
+<p class="note"><b>In the Servid app.</b> One screen per step: idea, mood, outline, voice, storyline. Each approval is a switch that only you turn on.</p>
+<ol class="steps">
+<li><span class="n">2.1</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Summarise the idea in a double diamond</h3><p>The summary has two spaces. This gives the video one clear line from problem to solution.</p>
+<figure class="dd" style="margin:0">
+<svg viewBox="0 0 660 214" role="img" aria-label="Double diamond. The first diamond is the problem space: what problem do we want to solve. The second diamond is the solution space: how might we solve it with this initiative.">
+<polygon class="a" points="20,95 175,15 330,95 175,175"/>
+<polygon class="b" points="330,95 485,15 640,95 485,175"/>
+<text x="175" y="88" text-anchor="middle" fill="currentColor" style="font-size:16px;font-weight:700;letter-spacing:.04em">PROBLEM SPACE</text>
+<text x="175" y="109" text-anchor="middle" fill="currentColor" style="font:400 12.5px var(--text)">What problem do we</text>
+<text x="175" y="125" text-anchor="middle" fill="currentColor" style="font:400 12.5px var(--text)">want to solve?</text>
+<text x="485" y="88" text-anchor="middle" fill="currentColor" style="font-size:16px;font-weight:700;letter-spacing:.04em">SOLUTION SPACE</text>
+<text x="485" y="109" text-anchor="middle" fill="currentColor" style="font:400 12.5px var(--text)">How might we solve it</text>
+<text x="485" y="125" text-anchor="middle" fill="currentColor" style="font:400 12.5px var(--text)">with this initiative?</text>
+<text x="97" y="204" text-anchor="middle" fill="currentColor" style="font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.72">DISCOVER</text>
+<text x="253" y="204" text-anchor="middle" fill="currentColor" style="font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.72">DEFINE</text>
+<text x="407" y="204" text-anchor="middle" fill="currentColor" style="font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.72">DEVELOP</text>
+<text x="563" y="204" text-anchor="middle" fill="currentColor" style="font-size:11px;font-weight:700;letter-spacing:.12em;opacity:.72">DELIVER</text>
+</svg>
+</figure>
+<div class="ex"><p class="eyebrow">Example: the Accra flood triage concept note</p>
+<div class="pair">
+<p><b>Problem.</b> Floods in Accra can develop within hours. Officials have a short window to read the forecast and to act. The June 2015 flood affected 53,000 people.</p>
+<p><b>How might we</b> turn each flood forecast into a clear list of priorities for city officials, within minutes to hours?</p>
+<p><b>Solution.</b> AI flood triage joins the FEWS Accra forecast with exposure and vulnerability maps. It drafts a brief with a source for each claim. An official checks and approves each brief.</p>
+<p><b>Impact.</b> A 24-month pilot with Korle Klottey Municipal Assembly reaches about 20,000 people. The target is a briefing time at least 25% shorter.</p>
+</div></div></div></li>
+<li><span class="n">2.2</span><div><div class="who"><span class="chip claude">Claude</span><span class="chip you">You</span></div><h3>See the mood board in two directions</h3><p>Each direction shows a palette, the type, one sample frame, the motion feel and the music feel. Claude builds both from your design system, your references and the video type. You pick one or mix the two.</p></div></li>
+<li><span class="n">2.3</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Get the general outline</h3><p>Three parts with a time budget: the hook and the problem (about 20%), how we build the solution (about 55%), the impact and the close (about 25%). One line per sub-part tells what the viewer learns.</p></div></li>
+</ol>
+<div class="gate"><span class="dia" aria-hidden="true"></span><div><p class="gate-t">Approval 2 · Outline approved</p><p>You approve the three parts and their times. The detailed storyline starts only after this.</p></div></div>
+<ol class="steps">
+<li><span class="n">2.4</span><div><div class="who"><span class="chip you">You</span></div><h3>Choose the voice</h3>
+<ul>
+<li><b>Your own voice.</b> You or a team member records the narration. Claude cuts it to the scenes.</li>
+<li><b>AI voice.</b> An ElevenLabs voice reads the narration. You connect your own ElevenLabs account first. The video and the proposal say that the voice is synthetic.</li>
+</ul>
+<p style="margin-top:12px;font-size:.9375rem;color:var(--muted)">Narration and captions are in English. A presenter on camera comes in a later release.</p></div></li>
+<li><span class="n">2.5</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Get the detailed storyline</h3><p>One row per sub-part. Each row gives the time, the narration with its intonation, and what happens on screen, in motion and in sound. The story uses three tools: a hook from the ground, a metaphor or analogy for the science, and an ending that returns to the hook.</p>
+<div class="scroll">
+<table class="story" style="min-width:980px">
+<thead><tr><th style="width:11%">Time</th><th style="width:30%">Narration and intonation</th><th style="width:21%">Screen</th><th style="width:20%">Motion</th><th>Sound</th></tr></thead>
+<tbody>
+<tr class="part"><td colspan="5">Part 1 · Hook and problem</td></tr>
+<tr><td>1.1<br>0:00 to 0:20</td><td>It is a normal afternoon in Quezon City. A grandmother sits in her room. A tricycle driver delivers a package. A school holds classes as usual.<i>Calm and warm. Slow pace.</i></td><td>Three scenes side by side: the room, the street, the classroom.</td><td>Slow push-in on each scene. A soft heat shimmer.</td><td>Street sounds. An electric fan. No music.</td></tr>
+<tr><td>1.2<br>0:20 to 0:35</td><td>The heat feels normal. It is not. Today, the heat is at a danger level.<i>Pause before the second sentence. Lower and serious.</i></td><td>The same three scenes. A heat gauge goes up to the red zone.</td><td>Colours shift to hot orange. The gauge needle climbs.</td><td>Street sounds fade. A low tone starts.</td></tr>
+<tr class="part"><td colspan="5">Part 2 · How we build the solution</td></tr>
+<tr><td>2.1<br>1:00 to 1:25</td><td>BantayInit QC works with a platform that the city already uses. It helps city staff and community helpers to send heat warnings to the people.<i>Clear and confident. Stress the words "already uses".</i></td><td>The platform screenshot from <code>02_Assets</code>. The city map with priority areas.</td><td>Zoom into the map. Priority areas pulse one at a time.</td><td>Light music starts. A soft click on each highlight.</td></tr>
+<tr class="part"><td colspan="5">Part 3 · Impact and close</td></tr>
+<tr><td>3.1<br>4:10 to 4:40</td><td>Now the grandmother sits in a cool library. The tricycle driver stops to rest. The school head sends an early warning to the students.<i>Brighter and hopeful. Slow down on the last sentence.</i></td><td>The same three people in new scenes.</td><td>The same framing as the opening. Colours cool down.</td><td>Music lifts. Calm street sounds return. The logo sound ends the video.</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:12px;font-size:.9375rem;color:var(--muted)">Sample rows from the BantayInit QC story. Times and words are placeholders.</p>
+<div class="ex"><p class="eyebrow">Writing rule: Simplified Technical English style</p><p>The ASD-STE100 skill was made for instructions that AI agents read. Its own notes say that it is not for creative writing. So we use its lighter mode for narration: short sentences, active voice, one idea per sentence and one word for one thing. The hook, the metaphor and the ending stay.</p></div></div></li>
+</ol>
+<div class="gate"><span class="dia" aria-hidden="true"></span><div><p class="gate-t">Approval 3 · Storyline approved</p><p>Changes go in order: first the outline, then the storyline. If you change the outline after this approval, approvals 2 and 3 open again.</p></div></div>
+</div>
+</section>
+
+<section id="make">
+<div class="wrap">
+<div class="phase-head"><span class="num">3</span><div><p class="eyebrow">Phase 3</p><h2>Make</h2><p class="sub">Turn the approved storyline into a first cut. The story does not change here.</p></div></div>
+<dl class="io">
+<div><dt>You bring</dt><dd>Nothing new. A recorded voice, if you chose your own voice.</dd></div>
+<div><dt>Claude does</dt><dd>Makes the audio, builds the scenes, runs the checks and renders.</dd></div>
+<div><dt>You get</dt><dd>The first cut, <code>v1</code>, in <code>05_Outputs</code>.</dd></div>
+</dl>
+<p class="note"><b>In the Servid app.</b> A live list shows what Claude is doing and about how long each job takes. You can leave and come back.</p>
+<ol class="steps">
+<li><span class="n">3.1</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Lock the inputs</h3><p>Claude freezes the approved storyline, writes the design system as a design file for video, and lists which asset appears in which scene.</p></div></li>
+<li><span class="n">3.2</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Make the audio first</h3><p>The voice-over for each sub-part comes from your ElevenLabs account or from your recording. Sound effects and music follow the Sound column. The real length of the audio sets the length of each scene, so the times in the storyline are estimates until then. Claude saves each audio file in your project folder at once and sets the sound levels.</p></div></li>
+<li><span class="n">3.3</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Build the scenes in HyperFrames</h3><p>One HTML scene per storyline row. Claude uses only the approved blocks: titles, captions, charts, maps and transitions. Your logos and screenshots go in as files and are never redrawn.</p></div></li>
+<li><span class="n">3.4</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Run the preflight check</h3><p>The check is automatic. The video does not render until each line passes.</p>
+<ul>
+<li>The length is within the limit.</li>
+<li>Colours, fonts and logos follow the design system.</li>
+<li>Text is large enough and has enough contrast. Captions are present.</li>
+<li>Each number on screen and in the narration matches a document in <code>01_Documents</code>.</li>
+<li>Each funder rule in the brief is met.</li>
+<li>The AI disclosure note is ready.</li>
+</ul></div></li>
+<li><span class="n">3.5</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Render the first cut</h3><p>A draft-quality MP4 goes to <code>05_Outputs/v1</code> with a short list of open points. Servid opens it in the review editor.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section id="review" class="band">
+<div class="wrap">
+<div class="phase-head"><span class="num">4</span><div><p class="eyebrow">Phase 4</p><h2>Review</h2><p class="sub">Watch, comment and repeat until the video is right.</p></div></div>
+<dl class="io">
+<div><dt>You bring</dt><dd>Notes on what to change.</dd></div>
+<div><dt>Claude does</dt><dd>Sorts each note, applies it and makes the next version.</dd></div>
+<div><dt>You get</dt><dd>The final video with its captions, disclosure note and source files.</dd></div>
+</dl>
+<p class="note"><b>In the Servid app.</b> The whole review happens in one editor: the video, a timeline, and a side panel with chat, comments and a history of changes.</p>
+<ol class="steps">
+<li><span class="n">4.1</span><div><div class="who"><span class="chip you">You</span></div><h3>Watch the cut in the review editor and give notes</h3><p>The editor shows the video, a timeline with tracks for scenes, captions, voice, music and sound, and a side panel with chat, comments and a history. Pin a comment to a time or a clip, or write in the chat: "At 0:42, make the map larger." You can give many notes at once.</p>
+<p style="margin-top:12px;font-size:.9375rem;color:var(--muted)">In Claude Code, give the same notes by chat. Both ways write to the same review log.</p></div></li>
+<li><span class="n">4.2</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Sort each note</h3><p>A note about pictures or sound goes to Make. A note about the story or the narration goes to Write. You approve the changed storyline rows, then Claude makes them.</p></div></li>
+<li><span class="n">4.3</span><div><div class="who"><span class="chip claude">Claude</span></div><h3>Make the next version</h3><p>Each round gives a new version (<code>v2</code>, <code>v3</code>) with a list of what changed. After three rounds, Claude lists what still blocks the video and you decide how to go on.</p></div></li>
+</ol>
+<div class="gate"><span class="dia" aria-hidden="true"></span><div><p class="gate-t">Approval 4 · Final sign-off</p><p>You approve the last version. Claude then renders at full quality and saves the MP4, the captions file, the AI disclosure note and the source project in <code>05_Outputs/final</code> in your project folder. You upload the MP4 to <code>05_Outputs</code> in your Drive folder. If Google Drive for desktop is connected, Servid copies the files there for you.</p></div></div>
+</div>
+</section>
+
+<style>
+.rules{list-style:none;counter-reset:r;padding:0;margin:28px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
+.rules li{counter-increment:r;display:grid;grid-template-columns:40px minmax(0,1fr);padding:16px 0;border-top:1px solid var(--line)}
+.rules li::before{content:counter(r,decimal-leading-zero);font:700 1.125rem/1.3 var(--display);color:var(--brand-text);font-variant-numeric:tabular-nums}
+.rules b{display:block;color:var(--ink);font:700 1.0625rem/1.3 var(--display)}
+.rules span{font-size:.9375rem}
+@media (max-width:760px){.rules{grid-template-columns:1fr}}
+</style>
+<section id="guardrails">
+<div class="wrap">
+<p class="eyebrow">Guardrails</p>
+<h2>The rules that make it ours</h2>
+<p class="sub">HyperFrames can make almost any video. These ten rules limit it to the videos that SERVIR wants to see.</p>
+<ol class="rules">
+<li><div><b>Approved video types only</b><span>The first release makes platform walkthroughs. A new type comes with a new version of this workflow.</span></div></li>
+<li><div><b>Funder rules come first</b><span>A rule in the call wins over a SERVIR default, for length, format, voice and disclosure.</span></div></li>
+<li><div><b>One story shape</b><span>Hook and problem, then the solution, then the impact, with an ending that returns to the hook.</span></div></li>
+<li><div><b>Plain English narration</b><span>Short sentences, active voice, one idea per sentence, one word for one thing.</span></div></li>
+<li><div><b>Facts from the folder</b><span>Each claim and number comes from a document in the folder. Claude names the source. It invents no numbers.</span></div></li>
+<li><div><b>The design system is locked</b><span>Colours, fonts and layout come from the design system. Logos are used as files.</span></div></li>
+<li><div><b>Honest voices</b><span>A synthetic voice is named as synthetic. A real person's voice is cloned only with written consent.</span></div></li>
+<li><div><b>Rights and privacy</b><span>Only assets that SERVIR owns or may use. No personal or sensitive data on screen. References set style only.</span></div></li>
+<li><div><b>Approvals in order</b><span>Brief, outline, storyline, video. A late change goes back to the correct approval.</span></div></li>
+<li><div><b>A person signs off</b><span>No video leaves SERVIR without your final sign-off.</span></div></li>
+</ol>
+</div>
+</section>
+
+<style>
+.dec{list-style:none;counter-reset:d;padding:0;margin:28px 0 0}
+.dec>li{counter-increment:d;display:grid;grid-template-columns:52px minmax(0,1fr);gap:0 16px;padding:22px 0;border-top:1px solid var(--line)}
+.dec>li::before{content:counter(d);font:700 2rem/1 var(--display);color:var(--brand)}
+.dec h3{margin-bottom:6px}
+.dec ul{margin:8px 0 0;padding-left:20px;max-width:70ch}
+.dec ul li{margin:3px 0}
+.sug{margin-top:10px;font-size:.9375rem}
+.sug b{font:700 .75rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--brand-text);margin-right:6px}
+footer{padding:40px 0 64px;font-size:.875rem;color:var(--muted)}
+footer p{max-width:none;margin-top:8px}
+</style>
+<section id="decisions" class="band">
+<div class="wrap">
+<p class="eyebrow">Decided on 13 and 14 December 2026</p>
+<h2>How the first release works</h2>
+<p class="sub">Nine decisions set the first release. Each one can change in a later version.</p>
+<ol class="dec">
+<li><div><h3>Where is the video made?</h3><p>On your own computer. Claude Code copies your Drive folder to a local project, outside any synced folder, and installs what the project needs. This replaces the first plan, a Claude cloud session.</p></div></li>
+<li><div><h3>How do you use it?</h3><p>Two ways on one project: the Servid app with guided screens and a video editor, or chat in Claude Code. Servid saves each step in the project folder, so you can switch without starting again.</p></div></li>
+<li><div><h3>How do the finished files get to Drive?</h3><p>Servid saves them in the local project folder, and you upload the final MP4 to your Drive folder by hand. If Google Drive for desktop is already connected, Servid copies the files to the Drive folder and it syncs them. Claude does not upload the video: in the Drive test the connector refused a 30 MB file.</p></div></li>
+<li><div><h3>Who signs off?</h3><p>You do. The person who asks for the video approves each step and the final cut. There is no separate review team.</p></div></li>
+<li><div><h3>Which video type comes first?</h3><p>The platform walkthrough. Other types follow in later releases.</p></div></li>
+<li><div><h3>How do voice and audio work?</h3><p>Each requester connects their own ElevenLabs account. There is no shared account.</p></div></li>
+<li><div><h3>Which language?</h3><p>English, for narration and captions.</p></div></li>
+<li><div><h3>Where do the Drive folders live?</h3><p>In <a href="https://drive.google.com/drive/folders/sample-folder">the shared SERVIR video folder</a>, with one subfolder per video.</p></div></li>
+<li><div><h3>Which design system?</h3><p>Two. Videos follow the SERVIR Design System in this workspace. The app follows the <a href="https://claude.ai/artifact/RnbLpKcWvdz2WQFDQ8FnPJ">Servid Design System</a>.</p></div></li>
+</ol>
+</div>
+</section>
+
+<section id="next">
+<div class="wrap">
+<p class="eyebrow">Next</p>
+<h2>Four build steps</h2>
+<p class="sub">A <a href="https://claude.ai/artifact/GEErDMLZRBoH7aMkjprDjb">clickable prototype</a> of the app exists, with sample data. The first engine test and the Drive folder test ran on 14 December 2026. These steps come next.</p>
+<ol class="dec">
+<li><div><h3>Check the connection to Claude Code</h3><p>Confirm that the way Servid pairs with your own Claude Code is allowed by Anthropic's terms. This shapes the whole backend.</p></div></li>
+
+<li><div><h3>Add the fonts to the SERVIR Design System</h3><p>HyperFrames includes Roboto but not Roboto Condensed. The first real video needs the font files.</p></div></li>
+<li><div><h3>Build the Servid plugin and the app</h3><p>Phase 1 first: the real folder check and the real questions. Then the local link between the app and Claude Code, and the editor on top of HyperFrames.</p></div></li>
+<li><div><h3>Test more computers and a long video</h3><p>A new laptop, a Windows laptop, a requester who does not own the shared folder, and one video of full length with real screenshots.</p></div></li>
+</ol>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+<p><b>Sources checked for this plan.</b> <a href="https://github.com/heygen-com/hyperframes">HyperFrames repository</a> and its <a href="https://hyperframes.heygen.com/guides/mcp">connector guide</a>, the <a href="https://github.com/danyuchn/asd-ste100-skill">ASD-STE100 skill</a>, the <a href="https://github.com/elevenlabs/elevenlabs-mcp">ElevenLabs MCP server</a>, <a href="https://www.servirglobal.net/">servirglobal.net</a>, and the Claude help pages on <a href="https://support.claude.com/en/articles/11145838">Claude Code with Pro and Max plans</a> and <a href="https://support.claude.com/en/articles/11845131">with Team and Enterprise plans</a>.</p>
+<p><b>Example material.</b> The Rockefeller Cities Deliver concept note for the Accra flood triage pilot, and the BantayInit QC story.</p>
+</div>
+</footer>
+
+<style>
+/* Paper-and-ink look. These rules come last and restyle the sections above; the words and the structure are unchanged. */
+html{font-size:14px}
+body{font:1rem/1.65 var(--text)}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.5rem,3.4vw,2rem);line-height:1.15;text-transform:none}
+h3{font-size:1.15rem}
+p{max-width:66ch}
+code{font-weight:600;border-radius:5px}
+.eyebrow{letter-spacing:.06em}
+.sub{font-size:1.05rem;color:var(--muted)}
+.chip{font-size:.74rem;letter-spacing:.04em;padding:4px 10px;color:var(--ink);border:1px solid var(--edge);box-shadow:0 1.5px 0 var(--edge)}
+.chip.you,.chip.claude{color:var(--ink)}
+.hero{padding:44px 0 36px}
+.hero h1{font-size:clamp(2rem,6.4vw,3.4rem);line-height:1.05;text-transform:none;letter-spacing:-.04em}
+.hero .lead{font-size:1.05rem;color:var(--muted)}
+.facts b{font-size:1.7rem}
+.jump{background:var(--page)}
+.jump a{letter-spacing:.05em}
+.flow .t1{font-size:18px;letter-spacing:0}
+.flow .t2{font-size:10px}
+.flow .t3{font-size:10.5px;letter-spacing:.08em}
+.flow .t4{font-size:11.5px}
+.io,.tree,.ex{border-radius:12px;box-shadow:var(--lift)}
+.note{border:1px solid var(--line);border-radius:12px}
+.phase-head .num{font-size:4.6rem;letter-spacing:-.06em}
+.gate{border:1.5px solid var(--ink);border-radius:12px;box-shadow:var(--pop)}
+.gate .dia{border-color:var(--ink)}
+.gate-t{letter-spacing:.05em}
+.steps ul,.dec ul{max-width:66ch}
+</style>
+</body>
+</html>

@@ -1,0 +1,73 @@
+{
+  "manifestVersion": 3,
+  "name": "Servid Design System",
+  "namespace": "Servid",
+  "files": [
+    "components/Approval/README.md",
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/Choice/README.md",
+    "components/Dialog/README.md",
+    "components/Field/README.md",
+    "components/OptionCard/README.md",
+    "components/StepTrack/README.md",
+    "components/Tag/README.md",
+    "components/WaitingList/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Approval",
+      "group": "Approval",
+      "summary": "The one place where a person signs."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "One screen has one blue button: the next action."
+    },
+    {
+      "name": "Card",
+      "group": "Layout",
+      "summary": "A guided screen is one column, 780px wide at most: an eyebrow, one heading, a lead, then one or two cards, then the action row."
+    },
+    {
+      "name": "Choice",
+      "group": "Forms",
+      "summary": "One answer from a short list."
+    },
+    {
+      "name": "Dialog",
+      "group": "Layout",
+      "summary": "A dialog is for a short side task that must not move the requester off their step: edit the brief, see the full route, see what is saved."
+    },
+    {
+      "name": "Field",
+      "group": "Forms",
+      "summary": "Text fields are the second choice."
+    },
+    {
+      "name": "OptionCard",
+      "group": "Forms",
+      "summary": "A choice that needs a picture: a video style, a mood direction, a voice."
+    },
+    {
+      "name": "StepTrack",
+      "group": "Navigation",
+      "summary": "The header and the line of steps on top of every screen."
+    },
+    {
+      "name": "Tag",
+      "group": "Status",
+      "summary": "A tag states the status of one thing in one or two words."
+    },
+    {
+      "name": "WaitingList",
+      "group": "Status",
+      "summary": "Shows what Claude is doing while the requester waits: copying the folder, reading it, building the video."
+    }
+  ],
+  "assetGroups": []
+}
