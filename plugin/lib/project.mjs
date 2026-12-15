@@ -21,6 +21,7 @@ export const QUESTIONS = [
   { key: 'deadline', label: 'Deadline', q: 'When do you need the video?', o: ['This week', 'In two weeks', 'This month', 'No deadline'] },
 ];
 export const pluginRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const VERSION = JSON.parse(fs.readFileSync(path.join(pluginRoot, '.claude-plugin', 'plugin.json'), 'utf8')).version; // the version lives in plugin.json only
 export const home = path.resolve(process.env.SERVID_HOME || path.join(os.homedir(), 'Servid'));
 export const engineDir = path.join(home, 'engine');
 export const projectsDir = path.join(home, 'projects');

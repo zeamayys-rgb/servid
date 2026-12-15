@@ -92,7 +92,7 @@ function saveFound(a) {
 }
 readline.createInterface({ input: process.stdin }).on('line', async line => {
   let m; try { m = JSON.parse(line); } catch { return; }
-  if (m.method === 'initialize') send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: m.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'servid', version: '0.1.0' } } });
+  if (m.method === 'initialize') send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: m.params?.protocolVersion ?? '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'servid', version: P.VERSION } } });
   else if (m.method === 'ping') send({ jsonrpc: '2.0', id: m.id, result: {} });
   else if (m.method === 'tools/list') send({ jsonrpc: '2.0', id: m.id, result: { tools } });
   else if (m.method === 'tools/call') {

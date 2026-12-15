@@ -62,6 +62,8 @@ try {
   assert.equal(empty.id, `SERVIR-Video_Empty-Video-test_${month}`); // the folder name of the plan; the accent is dropped, not the letter
   assert.equal(empty.state.step, 'check'); assert.equal(empty.check.ok, false); assert.deepEqual(empty.check.documents, []);
   for (const f of ['01_Documents', '02_Assets/screenshots', '03_Video-References', '04_Working/servid-state.json', '04_Working/scenes/index.html', '04_Working/audio', '05_Outputs']) assert.ok(fs.existsSync(path.join(projects, empty.id, f)), f);
+  // The engine's check fails when the scenes folder has two root pages (found with HyperFrames 0.10.43 in version 0.1.0).
+  assert.deepEqual(fs.readdirSync(path.join(projects, empty.id, '04_Working/scenes')).filter(f => /\.html?$/i.test(f)), ['index.html'], 'the template must have one root page');
   const p = await post('api/project', { name: 'River Watch', sample: true }), id = p.id, dir = path.join(projects, id);
   assert.equal(id, `SERVIR-Video_River-Watch_${month}`); assert.equal(p.path, dir);
   assert.deepEqual(p.check, { documents: ['SAMPLE-concept-note.md'], screenshots: 3, prototype: 0, logos: 0, brand: 0, references: 0, ok: true });

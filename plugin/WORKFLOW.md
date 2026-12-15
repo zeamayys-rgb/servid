@@ -80,7 +80,7 @@ Run `SERVID can-build <project>` first.
 
 **Audio.** If there is a voice: for an own recording, ask for the file and put it in `04_Working/audio`. For an AI voice: one call per line, the cost first, save each file at once. Measure the real length of each audio file with `ffprobe`; the audio length sets the length of each scene.
 
-**Scenes.** `04_Working/scenes` holds a working HyperFrames project from the engine test: `index.html` is the root, `compositions/` has one file per scene and a caption track, `index-audio.html` shows how audio tracks are added, and `assets/fonts` has Roboto Condensed. Rewrite the scenes from the approved storyline: one composition per sub-part, the real screenshots from `02_Assets/screenshots`, captions from the narration. Keep the SERVIR look for video frames. Level the sound: voice clear above music, sound effects audible.
+**Scenes.** `04_Working/scenes` holds a working HyperFrames project from the engine test: `index.html` is the root, `compositions/` has one file per scene and a caption track, its `README.md` shows how to add sound, and `assets/fonts` has Roboto Condensed. Rewrite the scenes from the approved storyline: one composition per sub-part, the real screenshots from `02_Assets/screenshots`, captions from the narration. Keep the SERVIR look for video frames. Level the sound: voice clear above music, sound effects audible.
 
 **Checks.** Run `SERVID hf <project> check`. Fix every error. Then check the Servid lines yourself: every number has a source in the storyline, each funder rule is met, no placeholder is left, captions match the narration, the length fits the brief.
 
