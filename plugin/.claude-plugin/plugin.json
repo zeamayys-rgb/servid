@@ -1,0 +1,5 @@
+{
+  "name": "servid",
+  "version": "0.1.0",
+  "description": "Servid, the SERVIR Video Generator. Opens the Servid app on this computer and lets it work through your own Claude Code session. First slice: the folder check and the gap questions of Phase 1."
+}

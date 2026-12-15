@@ -30,7 +30,7 @@ var Q=[{q:'How long should the video be?',o:['About 1 minute','2 to 3 minutes','
  {q:'Does a funder set rules for the video?',h:'For example a length limit, or things that the video must show.',o:['No funder rules','Yes, and I will add the document to the folder','Yes, and I will type them here'],t:'Yes, and I will type them here'},
  {q:'What is the most important thing to show on the platform?',h:'One or two sentences are enough.',open:true},
  {q:'When do you need the video?',o:['This week','In two weeks','This month','No deadline']}],qi=-1;
-function gaps(){$('#found').hidden=qi>=0;$('#qcard').hidden=qi<0||qi>=Q.length;$('#qdone').hidden=qi<Q.length;if(qi>=0&&qi<Q.length)drawQ()}
+function gaps(){$('#found').hidden=qi>=0;$('#qcard').hidden=qi<0||qi>=Q.length;$('#qdone').hidden=qi<Q.length;if(qi>=0&&qi<Q.length)drawQ();if(qi>=Q.length&&P.onGapsDone)P.onGapsDone()}
 function drawQ(){
   var q=Q[qi],c=$('#qcard'),box=el('div','sv-choices'),other,next;c.textContent='';
   c.appendChild(el('p','sv-eyebrow','Question '+(qi+1)+' of '+Q.length));c.appendChild(el('h2','sv-h2',q.q));if(q.h)c.appendChild(el('p','sv-fine',q.h));
@@ -50,7 +50,9 @@ function drawQ(){
 }
 $('#found-ok').onclick=function(){qi=0;gaps()};
 $('#q-again').onclick=function(){qi=0;gaps()};
-$$('#found [data-chg]').forEach(function(b){b.onclick=function(){var s=el('select','sv-input');s.setAttribute('aria-label','Change the answer');b.dataset.chg.split('|').forEach(function(o){s.appendChild(el('option','',o))});b.parentNode.replaceChild(s,b.previousElementSibling);b.remove()}});
+$('#found').addEventListener('click',function(e){var b=e.target.closest('[data-chg]');if(!b)return;var s=el('select','sv-input');s.setAttribute('aria-label','Change the answer');b.dataset.chg.split('|').forEach(function(o){s.appendChild(el('option','',o))});b.parentNode.replaceChild(s,b.previousElementSibling);b.remove()});
+/* for live mode (js/live.js): the questions can be replaced, and the answers are handed over when the last one is given */
+P.gapsData={Q:Q,start:function(){qi=0;gaps()},reset:function(){qi=-1;gaps()}};
 
 /* option cards */
 $$('#lookopts .sv-option').forEach(function(b){b.onclick=function(){$$('#lookopts .sv-option').forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});$('#ref-note').hidden=b.dataset.look!=='ref';$('#bf-type').textContent='Platform walkthrough · '+(b.dataset.look==='ref'?'your own reference video':$('strong',b).textContent)}});

@@ -29,6 +29,7 @@ body{margin:0;display:flex;flex-direction:column}
 /* card: space above an action row, a second heading, a waiting list; the amber card for a step that waits */
 .sv-card .sv-actions{margin-top:14px}
 .sv-card .sv-wait{margin-top:14px}
+#copy-done{margin-top:14px}
 .sv-card .h2b{margin-top:16px}
 legend{margin-bottom:8px}
 .waitbox{background:var(--amber-soft);border-color:var(--line-2)}

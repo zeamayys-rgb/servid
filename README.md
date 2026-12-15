@@ -4,7 +4,7 @@ Servid is the SERVIR Video Generator. It takes a person from an idea to a finish
 
 ## Status
 
-Prototype and tests only. No engine and no backend are built yet.
+A first real slice exists: the Servid plugin for Claude Code, with the folder check and the gap questions of Phase 1 (see `plugin/README.md`). Everything else is still prototype and tests. No video engine is built yet.
 
 - A scripted prototype of the app exists. It uses sample data and saves nothing.
 - Two tests are done: a render test (HyperFrames and ElevenLabs on one Mac) and a Google Drive folder test.
@@ -18,7 +18,8 @@ Prototype and tests only. No engine and no backend are built yet.
 | `docs/tests/` | The reports of the two tests |
 | `docs/prompts/` | The prompts that started each work session |
 | `docs/session-notes/` | What each work session did and found |
-| `prototype/` | The scripted prototype of the app: one page, one style file, four script files |
+| `plugin/` | The Servid plugin for Claude Code: the local server, the skill and the sample files |
+| `prototype/` | The app. Opened as a file it is the scripted prototype; served by the plugin, its first steps are real (`js/live.js`) |
 | `reference/` | The workflow page that explains the plan step by step |
 | `design-system/` | The Servid Design System: tokens and component classes for the app |
 | `servir-design-system/` | Files of the SERVIR Design System (the look of the videos) that the video engine needs. For now: the fonts |
