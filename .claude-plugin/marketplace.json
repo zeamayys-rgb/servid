@@ -1,0 +1,12 @@
+{
+  "name": "servid",
+  "description": "Servid, the SERVIR Video Generator: make a guided video with Claude Code, HyperFrames and ElevenLabs.",
+  "owner": { "name": "Servid project" },
+  "plugins": [
+    {
+      "name": "servid",
+      "source": "./plugin",
+      "description": "Take one person from an idea to a finished platform-walkthrough video in four phases: brief, write, make, review. The person approves each phase."
+    }
+  ]
+}

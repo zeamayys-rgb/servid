@@ -1,0 +1,43 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      color: #fff;
+      font-family: Roboto, sans-serif;
+    }
+    .cap {
+      position: absolute;
+      left: 192px;
+      width: 1536px;
+      text-align: center;
+      font: 400 60px/1.2 Roboto, sans-serif;
+    }
+    .cap span {
+      display: inline-block;
+    }
+    #cap-1 {
+      top: 808px;
+    }
+    #cap-2 {
+      top: 888px;
+    }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1920" data-height="1080">
+    <div id="cap-1" class="clip cap" data-start="0.3" data-duration="5.65" data-track-index="0">
+      <span>It rains in Accra.</span>
+    </div>
+    <div id="cap-2" class="clip cap" data-start="2.3" data-duration="3.65" data-track-index="1">
+      <span>For most people, it is a normal wet afternoon.</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const show = { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power2.out" };
+    tl.fromTo("#cap-1 span", { opacity: 0, filter: "blur(8px)" }, show, 0.3);
+    tl.fromTo("#cap-2 span", { opacity: 0, filter: "blur(8px)" }, show, 2.3);
+    tl.to(".cap span", { opacity: 0, duration: 0.2, ease: "power2.in" }, 5.7);
+    tl.set(".cap span", { opacity: 0 }, 5.92);
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

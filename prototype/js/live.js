@@ -7,7 +7,7 @@
 var T=window.SERVID_TOKEN;if(!T)return;
 var $=P.$,$$=P.$$,el=P.el,btn=P.btn,S=P.S,enter=P.enter,go=P.go,Q=P.gapsData.Q;
 var cur=null,QS=[],sample=false,timer=null;
-var STEP={check:'check the folder',gaps:'fill the gaps',look:'choose the look'};
+var STEP={folder:'check the folder',check:'check the folder',gaps:'fill the gaps',look:'choose the look'},VIEW={folder:'check',check:'check',gaps:'gaps',look:'look'};
 
 function api(path,body){
   return fetch(path,{method:body?'POST':'GET',headers:{'x-servid-token':T,'content-type':'application/json'},body:body?JSON.stringify(body):undefined})
@@ -22,7 +22,7 @@ tag($$('.sv-top>.sv-tag').pop(),'Live: check and gaps');
 $('#connect .sv-lead').textContent='Servid runs on your computer and works through your own Claude Code. You never type a password or a key in this app. The folder check and the gap questions are real. The steps after them still use sample data.';
 $('#cc-off .sv-h2').textContent='Claude Code does not listen';
 $('#cc-off .sv-fine').textContent='Servid is open, but Claude does not wait for requests.';
-$('#cc-off .todo').innerHTML='<li><b>Type <code>/servid:start</code></b> in Claude Code. Then check again.</li>';
+$('#cc-off .todo').innerHTML='<li><b>Type <code>/servid:app</code></b> in Claude Code. Then check again.</li>';
 $('#drive-btn').parentNode.children[1].textContent='Not built yet. Put your files in the project folder by hand.';
 function state(){
   return api('/api/state').then(function(s){
@@ -31,7 +31,7 @@ function state(){
     $('#drive-btn').hidden=true;tag($('#drive-tag'),'Later');$('#drive-tag').hidden=false;
     if(P.cur()==='home')home(s.projects);
     return s;
-  },function(){S.cc=false;P.conn();$('#cc-off .sv-h2').textContent='Claude Code is closed';$('#cc-off .sv-fine').textContent='Start Claude Code and type /servid:start. It opens Servid again.'});
+  },function(){S.cc=false;P.conn();$('#cc-off .sv-h2').textContent='Claude Code is closed';$('#cc-off .sv-fine').textContent='Start Claude Code and type /servid:app. It opens Servid again.'});
 }
 $('#cc-check').onclick=state;
 setInterval(state,2000);state();
@@ -39,8 +39,8 @@ setInterval(state,2000);state();
 /* Home: the project folders on this computer */
 function home(list){
   var ul=$('.vids');ul.textContent='';
-  list.forEach(function(p){var li=el('li','sv-card'),d=el('div');d.appendChild(el('h2','sv-h2',p.name));d.appendChild(el('p','sv-fine','Phase 1 · Brief · next: '+(STEP[p.step]||p.step)));li.appendChild(d);
-    li.appendChild(btn('sv-btn','Continue',function(){cur=p.id;$('#pname').textContent=p.name;go(STEP[p.step]?p.step:'check')}));ul.appendChild(li)});
+  list.forEach(function(p){var li=el('li','sv-card'),d=el('div');d.appendChild(el('h2','sv-h2',p.name));d.appendChild(el('p','sv-fine',STEP[p.step]?'Phase 1 · Brief · next: '+STEP[p.step]:'Step: '+p.step+'. The app cannot show this step yet: go on by chat with /servid:start.'));li.appendChild(d);
+    li.appendChild(btn('sv-btn','Continue',function(){cur=p.id;$('#pname').textContent=p.name;go(VIEW[p.step]||'gaps')}));ul.appendChild(li)});
   if(!list.length)ul.appendChild(el('li','sv-fine','No video yet. Start with New video.'));
 }
 enter.home=function(){state()};
