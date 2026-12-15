@@ -14,6 +14,8 @@
 
 Recommendation: build the first version of Servid on the pull link. Part 7 lists what the real link needs.
 
+**Owner decision after the test (15 December 2026):** the first version of Servid uses the pull link. Channels can be added later. The headless link stays out until Anthropic answers the terms question. This closes the choice in plan step 1.
+
 ## 2. The link under test
 
 - A plugin (`plugin/`) gives Claude Code one skill and one local server (`plugin/server.mjs`, Node, no dependencies). Claude Code starts the server itself and talks to it over stdin and stdout (MCP).
@@ -148,7 +150,7 @@ Channels have one thing that the pull link lacks: they can pass a permission que
 
 The plan is not edited. These are the changes for the owner to make.
 
-1. "Next build steps", step 1: the link is chosen if the owner agrees: the pull link, with channels as a later addition and the headless link only after Anthropic answers.
+1. "Next build steps", step 1: the link is chosen (owner decision, 15 December 2026): the pull link, with channels as a later addition and the headless link only after Anthropic answers.
 2. "The app, screen by screen", Connect: add the trust question of Claude Code, and the state "Claude Code is open but does not listen".
 3. "Product shape": the start command will have the plugin name in front (for example `/servid:start`), unless a later test finds a way to a plain `/servid`.
 4. "Guardrails" or "Rules for the Build step": Servid never runs `hyperframes usage`.
