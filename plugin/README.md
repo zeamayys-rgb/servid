@@ -2,7 +2,7 @@
 
 Servid, the SERVIR Video Generator, as a plugin for Claude Code. It takes one person from an idea to a finished platform-walkthrough video in four phases (brief, write, make, review). The person approves each phase. Everything about a video is saved in its project folder on the person's computer.
 
-**Status (15 December 2026): version 0.1.1.** Two doors to the same project folders:
+**Status (15 December 2026): version 0.1.2.** Two doors to the same project folders:
 
 | Door | Command | What it covers |
 |---|---|---|
@@ -50,6 +50,7 @@ Servid refuses a place inside a known cloud folder (Google Drive, OneDrive, iClo
 | `skills/start`, `skills/setup`, `skills/app` | The three commands |
 | `GUARDRAILS.md`, `WORKFLOW.md`, `STORYLINE.md` | The rules, the steps and the storyline format that the skills read |
 | `lib/project.mjs` | The project code: folders, the state file, the folder check, the gap questions, the approvals in order |
+| `lib/text.mjs` | Reads the text of a document, for the quote check |
 | `scripts/servid.mjs` | The helper for the chat door: computer check, engine setup, and the project commands |
 | `server/server.mjs` | The app server: Claude Code starts it; it serves the app on this computer only and hands the app's requests to Claude |
 | `templates/walkthrough/` | A working HyperFrames project, copied into each new video as `04_Working/scenes` |
@@ -61,7 +62,8 @@ No part has a dependency to install, apart from the video engine.
 ## Rules that are in code, not only in words
 
 - **Approvals go in order**, and turning one off turns the later ones off. Nothing renders before approvals 1 to 3.
-- **A fact from a document needs a quote.** An answer that Claude finds in a document is saved only with a quote that is in the file, word for word.
+- **A fact from a document needs a quote.** An answer that Claude finds in a document is saved only with a quote that is in the file, word for word. This works for text, Word, PowerPoint and PDF files.
+- **A suggestion is not an answer.** What Claude proposes is saved as a suggestion, and the brief cannot be approved before the person confirms it.
 - **No old requests.** The app refuses a request when Claude does not listen.
 - **This computer only.** The app server answers only on `127.0.0.1`, with a token that the page carries.
 - Servid never runs `hyperframes usage`, `share`, `publish`, `login` or `deploy`, and runs the engine with telemetry off.
@@ -91,7 +93,8 @@ The chat door's helper and one render were tested in a Linux workspace when it w
 - A full video made with `/servid:start` from start to end.
 - The app inside an installed plugin; the copy from Google Drive; the app's steps after Gaps on real data.
 - A signed-in session with the plugin installed from GitHub (the sessions so far loaded the folder), Windows, and a computer without Node.js or FFmpeg.
-- The quote check works for `.md` and `.txt` files. For a PDF or a Word file the answer is saved as "quote not checked".
+- The quote check reads a PDF with `pdftotext` if it is installed, or with the PDF reader of macOS. On another computer, and for a scanned PDF, the answer is saved as "quote not checked". Old `.doc` and `.rtf` files are read on macOS only, `.ppt` files nowhere.
+- In the app, Claude opens the documents with its own file reader, which may not read a Word file. By chat it uses the helper's `text` command.
 - A permission question of Claude Code shows only in the terminal.
 - Two doors writing to one project at the same moment.
 - Owner decisions still open: the licence and who owns the code, an author and an icon for the plugin, and what stays public in `docs/`.

@@ -1,7 +1,7 @@
 {
   "name": "servid",
   "displayName": "Servid",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Servid, the SERVIR Video Generator. Guides one person from an idea to a finished platform-walkthrough video in four phases (brief, write, make, review), with approvals by the person. Works by chat in Claude Code (/servid:start) or in the Servid app on this computer (/servid:app); renders with HyperFrames on this computer.",
   "repository": "https://github.com/zeamayys-rgb/servid",
   "keywords": [

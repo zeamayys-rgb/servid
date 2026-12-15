@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import * as P from '../lib/project.mjs';
+import { textOf } from '../lib/text.mjs';
 
 const { HYPERFRAMES, NODE_MIN, home, engineDir, projectsDir } = P;
 const hfBin = path.join(engineDir, 'node_modules', '.bin', process.platform === 'win32' ? 'hyperframes.cmd' : 'hyperframes');
@@ -81,14 +82,18 @@ const commands = {
   step: () => out(P.setStep(rest[0], rest[1])),
   choice: () => out(P.setChoice(rest[0], rest[1], rest.slice(2).join(' '))),
   questions: () => out(JSON.stringify(P.QUESTIONS.map(q => ({ key: q.key, question: q.q, choices: q.o || [], hint: q.h })), null, 1)),
+  // The text of a document, as the quote check reads it.
+  text: () => { P.load(rest[0]); const docs = P.check(project(rest[0])).documents, name = String(rest[1] || '').replace(/^01_Documents\//, ''); if (!docs.includes(name)) fail('Give one of the documents: ' + docs.join(' | ')); out(textOf(path.join(project(rest[0]), '01_Documents', name)) ?? fail('Servid cannot read the text of this file on this computer. Open it another way; Servid saves its quotes as not checked.')); },
   // An answer that a document gives. The quote must be in the file, word for word.
   found: () => { P.load(rest[0]); P.saveFound(project(rest[0]), [{ key: rest[1], source: rest[2], quote: rest[3], value: rest.slice(4).join(' ') }], { replace: false }); out('Saved, with its source and quote.'); },
   // An answer that the requester gave.
   answer: () => { P.load(rest[0]); const r = P.saveAnswers(project(rest[0]), { [rest[1]]: rest.slice(2).join(' ') }); out(r.saved ? `Saved. Questions left: ${r.left.join(', ') || 'none'}.` : 'Nothing is saved: give the key of a question and an answer.'); },
+  // An answer that Claude proposes. It is not the answer of the requester until they confirm it.
+  suggest: () => { P.load(rest[0]); out(P.suggest(project(rest[0]), rest[1], rest.slice(2).join(' '))); },
   approve: () => out(P.approve(rest[0], rest[1])),
   unapprove: () => out(P.unapprove(rest[0], rest[1])),
   'can-build': () => canBuild(rest[0]),
   hf: () => hf(...rest),
 };
-if (!commands[cmd]) { out(`Servid helper. Commands:\n  doctor [--json]            check this computer\n  setup                      install the video engine once\n  where                      show the Servid folders\n  new "<name>"               make a video project folder\n  list                       list the videos\n  status <project>           show the state of a video\n  check <project>            count the documents, screenshots and other files\n  step <project> <step>      save the current step\n  choice <project> <key> <value>   save a choice\n  questions                  show the gap questions and their keys\n  found <project> <key> <source> "<quote>" <value>   save an answer that a document gives\n  answer <project> <key> <value>   save an answer of the requester\n  approve <project> <brief|outline|storyline|final>\n  unapprove <project> <gate> turn an approval off, with the later ones\n  can-build <project>        check approvals 1 to 3\n  hf <project> <args...>     run the pinned HyperFrames in the scenes folder`); process.exit(cmd ? 1 : 0); }
+if (!commands[cmd]) { out(`Servid helper. Commands:\n  doctor [--json]            check this computer\n  setup                      install the video engine once\n  where                      show the Servid folders\n  new "<name>"               make a video project folder\n  list                       list the videos\n  status <project>           show the state of a video\n  check <project>            count the documents, screenshots and other files\n  step <project> <step>      save the current step\n  choice <project> <key> <value>   save a choice\n  questions                  show the gap questions and their keys\n  text <project> <document>  print the text of a document (PDF, Word, slides, text)\n  found <project> <key> <source> "<quote>" <value>   save an answer that a document gives\n  answer <project> <key> <value>   save an answer of the requester\n  suggest <project> <key> <value>  save a suggestion of Claude, open until the person confirms it\n  approve <project> <brief|outline|storyline|final>\n  unapprove <project> <gate> turn an approval off, with the later ones\n  can-build <project>        check approvals 1 to 3\n  hf <project> <args...>     run the pinned HyperFrames in the scenes folder`); process.exit(cmd ? 1 : 0); }
 try { commands[cmd](); } catch (e) { if (e instanceof P.Problem) fail(e.message); throw e; }

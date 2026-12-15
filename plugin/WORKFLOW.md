@@ -22,7 +22,9 @@ All state lives in the project folder. Use the helper for the folder, the steps,
 | `SERVID check <project>` | Count the documents, screenshots and other files |
 | `SERVID questions` | Show the gap questions with their keys and choices |
 | `SERVID found <project> <key> <source> "<quote>" <value>` | Save an answer that a document gives. The helper refuses it if the quote is not in the file |
-| `SERVID answer <project> <key> <value>` | Save an answer that the person gave |
+| `SERVID text <project> <source>` | Print the text of a document: PDF, Word, slides or plain text |
+| `SERVID answer <project> <key> <value>` | Save an answer that the person gave in their own message |
+| `SERVID suggest <project> <key> <value>` | Save an answer that you propose. It stays open until the person confirms it |
 | `SERVID step <project> <step>` | Save the current step after each step |
 | `SERVID choice <project> <key> <value>` | Save a choice (look, mood, voice, length) |
 | `SERVID approve <project> <gate>` | Record an approval that the person gave |
@@ -56,7 +58,7 @@ Put each file in the right subfolder of the project, also when it sat in the wro
 
 **Check.** Run `SERVID check <project>`: it counts the files. Needed: the idea (a document, or answers to your questions) and the platform screens (three or more screenshots, or a prototype page). Optional: logos, funder rules, a reference video, a brand guideline. Tell the person what you found and what is missing. If the screens are missing, wait: ask the person to add them, then check again.
 
-**Gaps.** Run `SERVID questions` for the seven questions and their keys: what the video is for, who watches it, what they should do after, the length, funder rules, the most important thing to show (open question), the deadline. Read the documents in `01_Documents`. Where a document answers a question in its own words, save it with `SERVID found`: the source is `01_Documents/<file>`, and the quote is one sentence or part of one, copied word for word. Do not guess an answer. Show the person what you found, with the file for each answer, and ask them to confirm it. Then ask only what is still missing, one question at a time, and save each answer with `SERVID answer`; do the same when the person corrects something that you found. The helper writes `intake-log.md`; do not write that file yourself.
+**Gaps.** Run `SERVID questions` for the seven questions and their keys: what the video is for, who watches it, what they should do after, the length, funder rules, the most important thing to show (open question), the deadline. Read the documents in `01_Documents` with `SERVID text`; the quote check reads the same text. Where a document answers a question in its own words, save it with `SERVID found`: the source is `01_Documents/<file>`, and the quote is one sentence or part of one, copied word for word. Do not guess an answer. Show the person what you found, with the file for each answer, and ask them to confirm it. Then ask only what is still missing, one question at a time, and save each answer with `SERVID answer`; do the same when the person corrects something that you found. If you propose an answer yourself, for example because the person asks you to go on alone, save it with `SERVID suggest`, never with `SERVID answer`. The helper refuses approval 1 while a suggestion is open: when you ask for that approval, name each suggestion, and save it with `SERVID answer` after the person confirms or changes it. The helper writes `intake-log.md`; do not write that file yourself.
 
 **Look.** Offer three styles of walkthrough: story first (opens with people and the problem), guided tour (goes through the screens step by step), quick highlights (fast cuts and big numbers, about one minute). Or the person's own reference video in `03_Video-References`.
 

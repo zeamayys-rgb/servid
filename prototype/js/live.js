@@ -107,7 +107,7 @@ function found(p){
     if(x&&x.from==='document'){n++;var li=el('li');li.dataset.key=q.key;li.appendChild(el('span','',q.label));li.appendChild(el('b','',x.value));
       var c=btn('sv-link','Change');c.onclick=null;c.dataset.chg=[x.value].concat((q.o||[]).filter(function(o){return o!==x.value})).join('|');li.appendChild(c);
       li.appendChild(el('span','sv-fine','From '+x.source.split('/').pop()+(x.checked?'':' (quote not checked)')));rows.appendChild(li)}
-    else{Q.push({key:q.key,q:q.q,h:q.h,o:q.o,t:q.t,open:q.open});S.ans.push(x?x.value:undefined)}});
+    else{var sug=x&&x.from==='suggested';Q.push({key:q.key,q:q.q,h:(q.h||'')+(sug?(q.h?' ':'')+'Claude suggests: '+x.value:''),o:q.o,t:q.t,open:q.open});S.ans.push(x&&!sug?x.value:undefined)}});
   $('#found-ok').textContent=n?'These are right':'Answer the questions';
   show(n?'Claude found these in your documents':'Claude found no answers in your documents',n?'Each answer shows the file it comes from. Change one if it is wrong.':'Answer the questions yourself.',n>0,true,false);
   P.gapsData.reset();

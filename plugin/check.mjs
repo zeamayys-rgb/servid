@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import http from 'node:http';
 import readline from 'node:readline';
+import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,6 +27,15 @@ const say = m => child.stdin.write(JSON.stringify({ jsonrpc: '2.0', ...m }) + '\
 let callId = 100;
 const call = async (name, args = {}, meta) => { const id = callId++; say({ id, method: 'tools/call', params: { name, arguments: args, _meta: meta } }); const r = (await got(m => m.id === id)).result; return { text: r.content[0].text, isError: r.isError }; };
 const pause = ms => new Promise(r => setTimeout(r, ms));
+// A small Word file with these paragraphs: a zip with one packed file.
+function docx(...paragraphs) {
+  const name = Buffer.from('word/document.xml'), data = zlib.deflateRawSync('<w:document><w:body>' + paragraphs.map(p => `<w:p><w:r><w:t>${p}</w:t></w:r></w:p>`).join('') + '</w:body></w:document>');
+  const local = Buffer.alloc(30), entry = Buffer.alloc(46), end = Buffer.alloc(22);
+  local.writeUInt32LE(0x04034b50); local.writeUInt16LE(8, 8); local.writeUInt16LE(name.length, 26);
+  entry.writeUInt32LE(0x02014b50); entry.writeUInt16LE(8, 10); entry.writeUInt32LE(data.length, 20); entry.writeUInt16LE(name.length, 28);
+  end.writeUInt32LE(0x06054b50); end.writeUInt16LE(1, 10); end.writeUInt32LE(30 + name.length + data.length, 16);
+  return Buffer.concat([local, name, data, entry, name, end]);
+}
 const month = new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0');
 let n = 0; const ok = what => console.log('ok ' + (++n) + ': ' + what);
 
@@ -147,20 +157,37 @@ try {
   let h = helper('found', chat, 'deadline', '01_Documents/note.md', 'We need the video tomorrow.', 'This week');
   assert.equal(h.code, 1); assert.match(h.err, /quote is not in the file/);
   assert.equal(helper('found', chat, 'deadline', '01_Documents/note.md', 'We need the video in two weeks', 'In two weeks').code, 0);
-  assert.match(helper('answer', chat, 'length', 'About', '1', 'minute').out, /Saved\. Questions left: for, audience, after, funder, show\./);
+  // a Word file in a folder inside 01_Documents: found, read, and its quotes checked
+  fs.mkdirSync(path.join(chat, '01_Documents', 'funder call')); fs.writeFileSync(path.join(chat, '01_Documents', 'funder call', 'rules.docx'), docx('Budget: 2.5 million.', 'The video is for the donor\u2019s review panel &amp; the city.'));
+  const rules = '01_Documents/funder call/rules.docx';
+  assert.deepEqual(JSON.parse(helper('check', chat).out).documents, ['funder call/rules.docx', 'note.md']);
+  assert.match(helper('text', chat, rules).out, /donor\u2019s review panel & the city\./); assert.equal(helper('text', chat, '../04_Working/servid-state.json').code, 1);
+  h = helper('found', chat, 'audience', rules, 'Budget: 25 million', 'Funders'); assert.equal(h.code, 1); assert.match(h.err, /quote is not in the file/);
+  assert.equal(helper('found', chat, 'audience', rules, "for the donor's review panel", 'Funders').code, 0);
+  fs.writeFileSync(path.join(chat, '01_Documents', 'damaged.pdf'), 'not a PDF'); // no text to read: saved, and marked as not checked
+  assert.equal(helper('found', chat, 'funder', '01_Documents/damaged.pdf', 'At most 5 minutes', 'At most 5 minutes').code, 0);
+  assert.match(helper('answer', chat, 'length', 'About', '1', 'minute').out, /Saved\. Questions left: for, after, show\./);
   v = await get('api/project?id=' + path.basename(chat));
+  assert.equal(v.state.answers.audience.checked, true); assert.equal(v.state.answers.funder.checked, false);
   assert.equal(v.state.answers.deadline.checked, true); assert.equal(v.state.answers.length.value, 'About 1 minute'); assert.equal(v.state.step, 'gaps');
-  ok('a video made by chat shows in the app, and the helper saves answers with the same quote check');
+  ok('a video made by chat shows in the app, and the helper checks quotes in text and Word files, also in subfolders');
 
   // Approvals go in order, in code
   h = helper('approve', chat, 'outline'); assert.equal(h.code, 1); assert.match(h.err, /Approvals go in order\. Not on yet: brief/);
+  // a suggestion of Claude is not an answer of the requester
+  assert.equal(helper('suggest', chat, 'after', 'Support the pilot').code, 0);
+  h = helper('suggest', chat, 'length', 'Up to 5 minutes'); assert.equal(h.code, 1); assert.match(h.err, /has an answer already/);
+  assert.match(fs.readFileSync(path.join(chat, '04_Working/intake-log.md'), 'utf8'), /Support the pilot\n\n\*\*Suggested by Claude\. The requester has not confirmed it yet/);
+  h = helper('approve', chat, 'brief'); assert.equal(h.code, 1); assert.match(h.err, /has not confirmed them: after/);
+  assert.match(helper('answer', chat, 'after', 'Support the pilot').out, /Questions left: for, show\./);
+  assert.equal((await get('api/project?id=' + path.basename(chat))).state.answers.after.from, 'requester');
   assert.equal(helper('approve', chat, 'brief').code, 0); assert.equal(helper('approve', chat, 'outline').code, 0);
   h = helper('can-build', chat); assert.equal(h.code, 1); assert.match(h.err, /Approvals not on: storyline/);
   assert.equal(helper('unapprove', chat, 'brief').out, 'Approval off: brief, outline');
   h = helper('hf', chat, 'render'); assert.equal(h.code, 1);
   assert.equal(helper('status', path.join(projects, 'nothing')).code, 1);
   assert.deepEqual(Object.values((await get('api/project?id=' + path.basename(chat))).state.approvals).map(a => a.on), [false, false, false, false]);
-  ok('approvals go in order, turning one off turns the later ones off, and nothing renders before them');
+  ok('a suggestion of Claude blocks the brief until the person confirms it, approvals go in order, turning one off turns the later ones off, and nothing renders before them');
 
   // A request that fails, and Claude Code closing
   const wait3 = call('next_request');

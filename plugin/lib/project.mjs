@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textOf, hasQuote } from './text.mjs';
 
 export const HYPERFRAMES = '0.10.43'; // the version of the engine test (14 December 2026). Change it here only.
 export const NODE_MIN = [22, 19];
@@ -26,7 +27,7 @@ export const home = path.resolve(process.env.SERVID_HOME || path.join(os.homedir
 export const engineDir = path.join(home, 'engine');
 export const projectsDir = path.join(home, 'projects');
 const FOLDERS = ['01_Documents', '02_Assets/logos', '02_Assets/screenshots', '02_Assets/prototype', '02_Assets/slides', '02_Assets/photos', '02_Assets/brand', '03_Video-References', '04_Working/audio', '05_Outputs'];
-const DOC = /\.(md|txt|pdf|docx?|pptx?|rtf)$/i, IMG = /\.(png|jpe?g|webp|gif)$/i, VID = /\.(mp4|mov|webm)$/i, TEXT = /\.(md|txt)$/i;
+const DOC = /\.(md|txt|pdf|docx?|pptx?|rtf)$/i, IMG = /\.(png|jpe?g|webp|gif)$/i, VID = /\.(mp4|mov|webm)$/i;
 
 // A problem that the person can do something about. The helper prints it; the app server sends it with the code.
 export class Problem extends Error { constructor(code, message) { super(message); this.code = code; } }
@@ -88,15 +89,16 @@ export function list() {
     .map(d => { const s = load(d); return { id: path.basename(d), dir: d, name: s.name, step: s.step, created: s.created, approvals: GATES.filter(g => s.approvals[g].on) }; })
     .sort((a, b) => (a.created < b.created ? 1 : -1));
 }
-function names(dir, sub, test) {
-  try { return fs.readdirSync(path.join(dir, sub), { withFileTypes: true }).filter(e => e.isFile() && !e.name.startsWith('.') && (!test || test.test(e.name))).map(e => e.name).sort(); }
-  catch { return []; }
+// The files in a folder and in the folders inside it, as paths with "/". No hidden files.
+function names(dir, sub, test, inside = '') {
+  let found; try { found = fs.readdirSync(path.join(dir, sub, inside), { withFileTypes: true }); } catch { return []; }
+  return found.filter(e => !e.name.startsWith('.')).flatMap(e => e.isDirectory() ? names(dir, sub, test, inside + e.name + '/') : e.isFile() && (!test || test.test(e.name)) ? [inside + e.name] : []).sort();
 }
 // The folder check. Plain code: it counts files, so it is fast and gives the same answer each time. What a document says is for the Gaps step.
 export function check(dir) {
   const documents = names(dir, '01_Documents', DOC), screenshots = names(dir, '02_Assets/screenshots', IMG).length, prototype = names(dir, '02_Assets/prototype').length;
   return { documents, screenshots, prototype, logos: names(dir, '02_Assets/logos').length, brand: names(dir, '02_Assets/brand').length,
-    references: names(dir, '03_Video-References').filter(n => VID.test(n) || n === 'links.md').length, ok: documents.length > 0 && (screenshots >= 3 || prototype > 0) };
+    references: names(dir, '03_Video-References').filter(n => VID.test(n) || path.posix.basename(n) === 'links.md').length, ok: documents.length > 0 && (screenshots >= 3 || prototype > 0) };
 }
 export function setStep(dir, to) { if (!STEPS.includes(to)) throw new Problem(400, `Unknown step. Use one of: ${STEPS.join(', ')}.`); const s = load(dir); s.step = to; save(dir, s, `Step: ${to}`); return `Step is now: ${to}`; }
 export function setChoice(dir, key, value) { if (!key || !value) throw new Problem(400, 'Give a key and a value.'); const s = load(dir); s.choices[key] = value; save(dir, s, `Choice: ${key}`); return 'Saved.'; }
@@ -106,6 +108,8 @@ export function approve(dir, gate) {
   if (!GATES.includes(gate)) throw new Problem(400, `Unknown approval. Use one of: ${GATES.join(', ')}.`);
   const s = load(dir), before = GATES.slice(0, GATES.indexOf(gate)).filter(g => !s.approvals[g].on);
   if (before.length) throw new Problem(409, `Approvals go in order. Not on yet: ${before.join(', ')}.`);
+  const open = QUESTIONS.filter(q => s.answers[q.key]?.from === 'suggested').map(q => q.key);
+  if (open.length) throw new Problem(409, `Claude suggested these answers and the person has not confirmed them: ${open.join(', ')}. Ask the person, then save each one with "answer".`);
   s.approvals[gate] = { on: true, at: new Date().toISOString() }; save(dir, s, `Approval on: ${gate}`); return `Approval on: ${gate}`;
 }
 export function unapprove(dir, gate) {
@@ -122,20 +126,20 @@ function intakeLog(s) {
   for (const q of QUESTIONS) {
     const a = s.answers[q.key];
     L.push('## ' + q.label, '', a ? a.value : 'No answer yet.', '');
-    if (a && a.from === 'document') L.push(`Found by Claude in \`${a.source}\`: "${a.quote}"` + (a.checked ? '' : ' (Servid could not check this quote: the file is not plain text.)'), '');
+    if (a && a.from === 'document') L.push(`Found by Claude in \`${a.source}\`: "${a.quote}"` + (a.checked ? '' : ' (Servid could not check this quote: it could not read the text of the file.)'), '');
+    if (a && a.from === 'suggested') L.push('**Suggested by Claude. The requester has not confirmed it yet.**', '');
     if (a && a.from === 'requester') L.push('Answered by the requester.' + (a.was ? ` Claude had found "${a.was.value}" in \`${a.was.source}\`.` : ''), '');
   }
   return L.join('\n');
 }
 const writeIntake = (dir, s) => fs.writeFileSync(path.join(dir, '04_Working', 'intake-log.md'), intakeLog(s));
-const flat = t => t.toLowerCase().replace(/[‘’“”"'`*_]/g, '').replace(/\s+/g, ' ').trim();
 // Guardrail 9, "facts come only from the folder": an answer from a document counts only with a quote that is in the file.
 // found: [{key, value, source, quote}]. documents: the files that were read (default: every document of the project).
 // replace: a full reading replaces what Claude found before (the app). With replace false, the answers are added one by one (the helper).
 // All or nothing: one refused answer and nothing is saved, so that Claude corrects it or leaves it out.
 export function saveFound(dir, found, { documents, replace = true } = {}) {
   documents ??= check(dir).documents.map(n => '01_Documents/' + n);
-  const kept = {}, refused = [];
+  const kept = {}, refused = [], texts = {};
   for (const f of Array.isArray(found) ? found : []) {
     const value = String(f.value || '').trim(), quote = String(f.quote || '').trim(), source = String(f.source || '');
     let why = '', checked = false;
@@ -143,13 +147,16 @@ export function saveFound(dir, found, { documents, replace = true } = {}) {
     else if (!value || !quote) why = 'the value and the quote are both needed';
     else if (value.length > 200 || quote.length > 300) why = 'the value or the quote is too long';
     else if (!documents.includes(source)) why = 'the source must be one of the documents of the project, as 01_Documents/<file>';
-    else if (TEXT.test(source)) { checked = flat(fs.readFileSync(path.join(dir, source), 'utf8')).includes(flat(quote)); if (!checked) why = 'the quote is not in the file, word for word'; }
+    else {
+      if (!(source in texts)) texts[source] = textOf(path.join(dir, source));
+      if (texts[source] != null && !(checked = hasQuote(texts[source], quote))) why = 'the quote is not in the file, word for word';
+    }
     if (why) refused.push(f.key + ': ' + why); else kept[f.key] = { value, from: 'document', source, quote, checked };
   }
   if (refused.length) throw new Problem(422, 'Nothing is saved. Correct these answers or leave them out, then save again. ' + refused.join('; '));
   const s = load(dir);
   if (replace) for (const k of Object.keys(s.answers)) if (s.answers[k].from === 'document') delete s.answers[k];
-  for (const k of Object.keys(kept)) if (!s.answers[k] || s.answers[k].from === 'document') s.answers[k] = kept[k]; // an answer of the requester stays
+  for (const k of Object.keys(kept)) if (s.answers[k]?.from !== 'requester') s.answers[k] = kept[k]; // an answer of the requester stays
   s.intake = { status: 'done', readAt: new Date().toISOString(), documents };
   if (STEPS.indexOf(s.step) < STEPS.indexOf('gaps')) s.step = 'gaps';
   save(dir, s, `Claude found ${Object.keys(kept).length} answers in the documents`); writeIntake(dir, s);
@@ -159,10 +166,21 @@ export function saveAnswers(dir, answers) {
   const s = load(dir); let n = 0;
   for (const [k, v] of Object.entries(answers || {})) {
     const value = String(v || '').trim().slice(0, 500), old = s.answers[k];
-    if (!QUESTIONS.some(q => q.key === k) || !value || (old && old.value === value)) continue;
+    if (!QUESTIONS.some(q => q.key === k) || !value || (old && old.value === value && old.from !== 'suggested')) continue;
     s.answers[k] = { value, from: 'requester', ...(old && old.from === 'document' ? { was: { value: old.value, source: old.source } } : old && old.was ? { was: old.was } : {}) }; n++;
   }
-  if (QUESTIONS.every(q => s.answers[q.key]) && STEPS.indexOf(s.step) < STEPS.indexOf('look')) s.step = 'look';
+  const left = QUESTIONS.filter(q => !s.answers[q.key] || s.answers[q.key].from === 'suggested').map(q => q.key);
+  if (!left.length && STEPS.indexOf(s.step) < STEPS.indexOf('look')) s.step = 'look';
   save(dir, s, n ? `The requester gave ${n} answers` : undefined); writeIntake(dir, s);
-  return { saved: n, left: QUESTIONS.filter(q => !s.answers[q.key]).map(q => q.key) };
+  return { saved: n, left };
+}
+// An answer that Claude proposes because no document gives it. It stays open until the requester confirms or changes it.
+export function suggest(dir, key, value) {
+  value = String(value || '').trim().slice(0, 500);
+  if (!QUESTIONS.some(q => q.key === key) || !value) throw new Problem(400, 'Give the key of a question and an answer.');
+  const s = load(dir);
+  if (s.answers[key] && s.answers[key].from !== 'suggested') throw new Problem(409, 'This question has an answer already: ' + s.answers[key].value);
+  s.answers[key] = { value, from: 'suggested' };
+  save(dir, s, `Claude suggested an answer: ${key}`); writeIntake(dir, s);
+  return 'Saved as a suggestion. The brief cannot be approved before the person confirms it.';
 }
