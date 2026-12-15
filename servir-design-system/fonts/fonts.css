@@ -1,0 +1,9 @@
+/* SERVIR Design System: the font files for videos. Load this file, or copy the rules, with the six files beside it.
+   Families and weights are the ones in the design system's tokens. Latin characters only.
+   font-display: block, so that a render never shows a frame in a fallback font. */
+@font-face{font-family:"Roboto Condensed";font-style:normal;font-weight:400;font-display:block;src:url("roboto-condensed-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Roboto Condensed";font-style:normal;font-weight:700;font-display:block;src:url("roboto-condensed-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Roboto";font-style:normal;font-weight:400;font-display:block;src:url("roboto-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Roboto";font-style:normal;font-weight:500;font-display:block;src:url("roboto-latin-500-normal.woff2") format("woff2")}
+@font-face{font-family:"Roboto";font-style:normal;font-weight:600;font-display:block;src:url("roboto-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"Roboto";font-style:normal;font-weight:700;font-display:block;src:url("roboto-latin-700-normal.woff2") format("woff2")}

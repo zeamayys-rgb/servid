@@ -21,6 +21,7 @@ Prototype and tests only. No engine and no backend are built yet.
 | `prototype/` | The scripted prototype of the app: one page, one style file, four script files |
 | `reference/` | The workflow page that explains the plan step by step |
 | `design-system/` | The Servid Design System: tokens and component classes for the app |
+| `servir-design-system/` | Files of the SERVIR Design System (the look of the videos) that the video engine needs. For now: the fonts |
 | `tests/01_engines/video/` | The source of the HyperFrames test project, without audio or renders |
 
 ## Open the prototype

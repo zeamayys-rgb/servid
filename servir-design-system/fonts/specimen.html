@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SERVIR fonts: specimen</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* A check page for the six font files. It uses no font from the internet and no font of the computer: the last fallback is a serif, so a file that does not load is easy to see. */
+body{margin:0;padding:40px 48px;background:#0b1c28;color:#fff;font:400 18px/1.5 "Roboto",serif}
+h1{margin:0 0 28px;font:700 44px/1 "Roboto Condensed",serif;text-transform:uppercase;letter-spacing:.01em}
+h1 b{color:#7db8e8}
+dl{display:grid;grid-template-columns:230px 1fr;gap:14px 24px;margin:0;align-items:baseline}
+dt{font:500 13px/1.4 "Roboto",serif;letter-spacing:.06em;text-transform:uppercase;color:#9fb4c2}
+dd{margin:0;font-size:28px;line-height:1.2}
+.rc{font-family:"Roboto Condensed",serif;text-transform:uppercase}
+#state{margin-top:28px;font:400 14px/1.5 "Roboto",serif;color:#9fb4c2}
+</style>
+</head>
+<body>
+<h1>Connecting space <b>to village</b></h1>
+<dl>
+<dt>Roboto Condensed 400</dt><dd class="rc" style="font-weight:400">Where to check first 0123456789</dd>
+<dt>Roboto Condensed 700</dt><dd class="rc" style="font-weight:700">Where to check first 0123456789</dd>
+<dt>Roboto 400</dt><dd style="font-weight:400">The brief lists the places to check first. 53,000</dd>
+<dt>Roboto 500</dt><dd style="font-weight:500">The brief lists the places to check first. 53,000</dd>
+<dt>Roboto 600</dt><dd style="font-weight:600">The brief lists the places to check first. 53,000</dd>
+<dt>Roboto 700</dt><dd style="font-weight:700">The brief lists the places to check first. 53,000</dd>
+</dl>
+<p id="state">Checking the font files.</p>
+<script>
+document.fonts.ready.then(function(){
+  var faces=[];document.fonts.forEach(function(f){faces.push(f.family.replace(/"/g,'')+' '+f.weight+': '+f.status)});
+  var ok=faces.length===6&&faces.every(function(x){return /: loaded$/.test(x)});
+  document.getElementById('state').textContent=(ok?'All 6 font files loaded. ':'A font file did not load. ')+faces.join(' · ');
+});
+</script>
+</body>
+</html>
