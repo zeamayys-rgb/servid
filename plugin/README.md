@@ -2,11 +2,11 @@
 
 Servid, the SERVIR Video Generator, as a plugin for Claude Code. It takes one person from an idea to a finished platform-walkthrough video in four phases (brief, write, make, review). The person approves each phase. Everything about a video is saved in its project folder on the person's computer.
 
-**Status (15 December 2026): version 0.1.2.** Two doors to the same project folders:
+**Status (18 December 2026): version 0.1.3.** Two doors to the same project folders:
 
 | Door | Command | What it covers |
 |---|---|---|
-| By chat | `/servid:start` | The whole workflow, by chat in Claude Code. A first version: nobody has made a full video with it yet. |
+| By chat | `/servid:start` | The whole workflow, by chat in Claude Code. A first version: one 3-minute video was built in a project made by chat, and its final approval is still open. |
 | The app | `/servid:app` | Guided screens in the browser. Real so far: Connect, Home, Folder, Check and Gaps. The steps after Gaps still show sample data. |
 
 `/servid:setup` checks the computer and installs the video engine once.
@@ -27,13 +27,7 @@ claude plugin install servid@servid
 
 In Claude Code, type `/servid:setup` once. Then type `/servid:start` to make a video by chat.
 
-**The app is not in the installed plugin yet.** Its files are in the repository beside the plugin (`prototype/`, `design-system/`), and an install copies only the plugin folder. To use the app, start Claude Code from a copy of the repository:
-
-```bash
-claude --plugin-dir ./plugin
-```
-
-Then type `/servid:app`. The app opens at `http://127.0.0.1:8790/`.
+To use the app with guided screens, type `/servid:app`. The app opens at `http://127.0.0.1:8790/`.
 
 ## Where things go
 
@@ -52,6 +46,7 @@ Servid refuses a place inside a known cloud folder (Google Drive, OneDrive, iClo
 | `lib/project.mjs` | The project code: folders, the state file, the folder check, the gap questions, the approvals in order |
 | `lib/text.mjs` | Reads the text of a document, for the quote check |
 | `scripts/servid.mjs` | The helper for the chat door: computer check, engine setup, and the project commands |
+| `app/` | The app: `prototype/` (the screens) and `design-system/` (their look). Keep them side by side |
 | `server/server.mjs` | The app server: Claude Code starts it; it serves the app on this computer only and hands the app's requests to Claude |
 | `templates/walkthrough/` | A working HyperFrames project, copied into each new video as `04_Working/scenes` |
 | `sample/` | A sample concept note and three sample screenshots. Their content is made up. |
@@ -90,8 +85,8 @@ The chat door's helper and one render were tested in a Linux workspace when it w
 
 ## Not done, not tested
 
-- A full video made with `/servid:start` from start to end.
-- The app inside an installed plugin; the copy from Google Drive; the app's steps after Gaps on real data.
+- A video made with `/servid:start` up to the final approval.
+- The app inside an installed plugin in a signed-in Claude Code session (the self-check passes from an installed copy); the copy from Google Drive; the app's steps after Gaps on real data.
 - A signed-in session with the plugin installed from GitHub (the sessions so far loaded the folder), Windows, and a computer without Node.js or FFmpeg.
 - The quote check reads a PDF with `pdftotext` if it is installed, or with the PDF reader of macOS. On another computer, and for a scanned PDF, the answer is saved as "quote not checked". Old `.doc` and `.rtf` files are read on macOS only, `.ppt` files nowhere.
 - In the app, Claude opens the documents with its own file reader, which may not read a Word file. By chat it uses the helper's `text` command.

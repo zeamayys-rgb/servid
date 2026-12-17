@@ -55,7 +55,8 @@ try {
   assert.equal((await fetch(base + 'prototype/prototype.css')).status, 200);
   assert.equal((await fetch(base + 'design-system/tokens.css')).status, 200);
   assert.equal((await fetch(base + 'plugin/server/server.mjs')).status, 404);
-  assert.equal((await fetch(base + 'prototype/..%2Fplugin%2Fserver%2Fserver.mjs')).status, 404);
+  assert.equal((await fetch(base + 'prototype/..%2F..%2Fserver%2Fserver.mjs')).status, 404);
+  assert.equal((await fetch(base + 'prototype/..%2F..%2F.mcp.json')).status, 404);
   const H = { 'x-servid-token': token, 'content-type': 'application/json' };
   const get = async p => (await fetch(base + p, { headers: H })).json();
   const post = async (p, body) => { const r = await fetch(base + p, { method: 'POST', headers: H, body: JSON.stringify(body) }); return { status: r.status, ...(await r.json()) }; };

@@ -14,10 +14,9 @@ import { spawn } from 'node:child_process';
 import * as P from '../lib/project.mjs';
 
 const { Problem, QUESTIONS } = P;
-// ponytail: the app is served from the repository (prototype/ and design-system/ beside plugin/). A plugin installed from the marketplace has only its own folder, so it has no app yet: copy the app into the plugin when it is packaged.
-const repo = path.join(P.pluginRoot, '..');
-const hasApp = fs.existsSync(path.join(repo, 'prototype', 'index.html')) && fs.existsSync(path.join(repo, 'design-system', 'tokens.css'));
-const NO_APP = 'The Servid app is not part of this install yet. Work by chat: type /servid:start.';
+const appRoot = path.join(P.pluginRoot, 'app'); // the only folder that the web server reads from: prototype/ and design-system/
+const hasApp = fs.existsSync(path.join(appRoot, 'prototype', 'index.html')) && fs.existsSync(path.join(appRoot, 'design-system', 'tokens.css'));
+const NO_APP = 'The files of the Servid app are missing from this install. Work by chat: type /servid:start.';
 const token = crypto.randomBytes(16).toString('hex'); // the app gets it inside its HTML and sends it back with each call
 const PING_MS = Number(process.env.SERVID_PING_MS) || 20_000; // keep-alive while Claude waits (Claude Code ends a silent call after 30 minutes)
 const NO_TOKEN_RETURN_MS = 25 * 60_000; // with no progress token, end the wait before that limit
@@ -132,8 +131,8 @@ const server = http.createServer((req, res) => {
     const u = new URL(req.url, url()), p = decodeURIComponent(u.pathname);
     if (req.method === 'GET' && !p.startsWith('/api/')) {
       if (p === '/') { res.writeHead(302, { location: '/prototype/' }); return res.end(); }
-      const file = path.join(repo, p === '/prototype/' ? '/prototype/index.html' : p);
-      if (!/^\/(prototype|design-system)\//.test(p) || !file.startsWith(repo + path.sep) || !TYPES[path.extname(file)] || !fs.existsSync(file)) return end(404, 'Not found', 'text/plain');
+      const file = path.join(appRoot, p === '/prototype/' ? '/prototype/index.html' : p);
+      if (!/^\/(prototype|design-system)\//.test(p) || !file.startsWith(appRoot + path.sep) || !TYPES[path.extname(file)] || !fs.existsSync(file)) return end(404, 'Not found', 'text/plain');
       const body = fs.readFileSync(file);
       // The token goes into the page itself. Another website cannot read the page, so it cannot call the API.
       return end(200, p === '/prototype/' ? body.toString().replace('</head>', `<script>window.SERVID_TOKEN='${token}'</script>\n</head>`) : body, TYPES[path.extname(file)]);

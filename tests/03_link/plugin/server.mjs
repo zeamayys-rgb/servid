@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const outDir = process.env.SERVID_OUT || path.join(here, '..', 'out');
-const dsDir = path.join(here, '..', '..', '..', 'design-system');
+const dsDir = path.join(here, '..', '..', '..', 'plugin', 'app', 'design-system');
 const token = crypto.randomBytes(16).toString('hex'); // the page gets it inside its HTML and sends it back with each call
 const PING_MS = Number(process.env.SERVID_PING_MS) || 20_000; // keep-alive while Claude waits. Claude Code ends a call after 30 minutes with no sign of life.
 const NO_TOKEN_RETURN_MS = 25 * 60_000; // if Claude Code gives no progress token, end the wait before that limit and ask Claude to call again

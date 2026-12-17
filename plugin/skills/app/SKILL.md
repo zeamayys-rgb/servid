@@ -12,7 +12,7 @@ The rules of `${CLAUDE_PLUGIN_ROOT}/GUARDRAILS.md` hold here too.
 
 ## Start
 
-1. Call `page_address`. If it says that the app is not part of this install, tell the person so, tell them to type `/servid:start` to work by chat, and stop.
+1. Call `page_address`. If it says that the files of the app are missing, tell the person so, tell them to type `/servid:start` to work by chat, and stop.
 2. Tell the person the address in one line. The app also opens by itself.
 3. Start the loop.
 

@@ -4,7 +4,7 @@ The SERVIR Design System is the look of the videos. Its home is a design system 
 
 **The artifact is the source.** Change a file there first, then copy it here.
 
-Do not mix this up with `design-system/`, which is the Servid Design System: the look of the app.
+Do not mix this up with `plugin/app/design-system/`, which is the Servid Design System: the look of the app.
 
 ## What is here (15 December 2026)
 
